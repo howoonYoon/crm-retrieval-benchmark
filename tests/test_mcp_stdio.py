@@ -29,7 +29,7 @@ class MCPStdioSmokeTests(unittest.TestCase):
         )
         self.assertTrue(result["initialize"]["server_version"])
         self.assertTrue(result["initialize"]["protocol_version"])
-        self.assertEqual(len(result["tools_list"]), 4)
+        self.assertEqual(len(result["tools_list"]), 5)
         self.assertTrue(all(result["schema_checks"].values()))
         self.assertTrue(all(result["invalid_args"].values()))
         self.assertTrue(all(result["mock_checks"].values()))

@@ -1,9 +1,11 @@
 """Local stdio entry point for the CRM retrieval MCP server."""
 
 import logging
+import os
 import sys
 from typing import Annotated, Any, Literal
 
+from dotenv import load_dotenv
 from mcp.server import MCPServer
 from pydantic import Field
 
@@ -12,11 +14,36 @@ from crm_mock_data import (
     get_case_record as load_case_record,
     get_error_logs as load_error_logs,
 )
+from salesforce_client import SalesforceClient
 from search_documents import search_documents as run_document_search
 
 
 TopK = Annotated[int, Field(ge=1, le=10)]
-MockCaseId = Literal["500000000000001AAA"]
+CaseId = Annotated[
+    str,
+    Field(pattern=r"^500[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?$"),
+]
+ApexLogId = Annotated[
+    str,
+    Field(pattern=r"^07L[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?$"),
+]
+
+load_dotenv()
+
+_salesforce_client: SalesforceClient | None = None
+
+
+def use_live_salesforce() -> bool:
+    """Return whether MCP CRM tools should call the Salesforce API."""
+    return os.getenv("CRM_DATA_SOURCE", "mock").casefold() == "salesforce"
+
+
+def get_salesforce_client() -> SalesforceClient:
+    """Create the live Salesforce client only when it is first needed."""
+    global _salesforce_client
+    if _salesforce_client is None:
+        _salesforce_client = SalesforceClient()
+    return _salesforce_client
 
 
 mcp = MCPServer(
@@ -37,21 +64,82 @@ def search_documents(
 
 
 @mcp.tool()
-def get_case_record(case_id: MockCaseId) -> dict[str, Any]:
-    """Get a read-only mock Salesforce Case record by its Case ID."""
-    return load_case_record(case_id)
+async def get_case_record(case_id: CaseId) -> dict[str, Any]:
+    """Retrieve a read-only Salesforce Case record by its Case ID."""
+    if not use_live_salesforce():
+        return load_case_record(case_id)
+
+    record = await get_salesforce_client().get_case_record(case_id)
+    if record is None:
+        raise ValueError(f"Case record not found: {case_id}")
+
+    return {
+        "schema_version": "1.0",
+        "status": "ok",
+        "data_source": "salesforce",
+        "is_mock": False,
+        "found": True,
+        "record": record,
+    }
 
 
 @mcp.tool()
-def get_case_metadata() -> dict[str, Any]:
-    """Get read-only mock Salesforce field metadata for the Case object."""
-    return load_case_metadata()
+async def get_case_metadata() -> dict[str, Any]:
+    """Retrieve read-only Salesforce field metadata for the Case object."""
+    if not use_live_salesforce():
+        return load_case_metadata()
+
+    metadata = await get_salesforce_client().get_case_metadata()
+    return {
+        "schema_version": "1.0",
+        "status": "ok",
+        "data_source": "salesforce",
+        "is_mock": False,
+        "object": {
+            "api_name": metadata.get("object", "Case"),
+            "label": "Case",
+            "fields": metadata.get("fields", []),
+        },
+    }
 
 
 @mcp.tool()
-def get_error_logs(case_id: MockCaseId) -> dict[str, Any]:
-    """Get read-only mock diagnostic logs associated with a Salesforce Case ID."""
-    return load_error_logs(case_id)
+async def get_error_logs(case_id: CaseId | None = None) -> dict[str, Any]:
+    """Retrieve Case-related or recent errors with context for failed validation rules."""
+    if not use_live_salesforce():
+        return load_error_logs(case_id)
+
+    diagnostics = await get_salesforce_client().get_error_logs(case_id)
+    logs = diagnostics.get("matching_logs", [])
+    return {
+        "schema_version": "1.0",
+        "status": "ok",
+        "data_source": "salesforce",
+        "is_mock": False,
+        "scope": diagnostics.get("scope"),
+        "case_id": diagnostics.get("case_id"),
+        "count": len(logs),
+        "logs": logs,
+        "scanned_logs": diagnostics.get("scanned_logs", 0),
+        "note": diagnostics.get("note"),
+    }
+
+
+@mcp.tool()
+async def get_apex_log_body(log_id: ApexLogId) -> dict[str, Any]:
+    """Read a full live Apex debug log by ID when error excerpts are insufficient."""
+    if not use_live_salesforce():
+        raise ValueError("Full Apex debug logs are available only in live Salesforce mode.")
+
+    body = await get_salesforce_client().get_apex_log_body(log_id)
+    return {
+        "schema_version": "1.0",
+        "status": "ok",
+        "data_source": "salesforce",
+        "is_mock": False,
+        "log_id": log_id,
+        "body": body,
+    }
 
 
 def main() -> None:

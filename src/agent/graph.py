@@ -1,20 +1,24 @@
 """Build the bounded CRM troubleshooting graph."""
+# '''LangGraph를 통해 실행 흐름 정의'''
 
 from __future__ import annotations
 
 from typing import Any
 
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 
 from agent.execute_mcp import create_execute_mcp_node
 from agent.parse_request import parse_request
-from agent.routing import route_after_decide
+from agent.routing import route_after_decide, route_after_parse
 from agent.state import AgentState
 
 
 def build_graph(
     decide: Any,
     mcp_client: Any,
+    *,
+    checkpointer: BaseCheckpointSaver | None = None,
 ):
     """Build and compile the CRM troubleshooting graph."""
 
@@ -41,9 +45,13 @@ def build_graph(
         START,
         "parse_request",
     )
-    builder.add_edge(
+    builder.add_conditional_edges(
         "parse_request",
-        "decide",
+        route_after_parse,
+        {
+            "decide":"decide",
+            'end': END
+        }
     )
 
     builder.add_conditional_edges(
@@ -60,4 +68,4 @@ def build_graph(
         "decide",
     )
 
-    return builder.compile()
+    return builder.compile(checkpointer=checkpointer)

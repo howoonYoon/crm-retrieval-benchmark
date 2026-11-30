@@ -72,6 +72,18 @@ The response contains a schema version, status, selected strategy, and an
 title, excerpt, section, source URL, and source type so an MCP server can return
 the object without additional conversion.
 
+## Run the troubleshooting agent locally
+
+Set `OPENAI_API_KEY` and `OPENAI_MODEL` in `.env`. From the repository root in PowerShell, run:
+
+```powershell
+$env:PYTHONPATH = "src"
+$env:CRM_DATA_SOURCE = "mock"
+python -m agent.runner
+```
+
+Ask about Case `500000000000001AAA`, then ask a follow-up about the same Case without repeating its ID. The CLI keeps one in-memory conversation per run. Type `/exit` to end the session.
+
 ## Local MCP stdio smoke test
 
 The repository includes a minimal local MCP server entry point and a real SDK
@@ -92,17 +104,21 @@ A successful run prints one JSON object similar to:
 The server exposes four read-only tools:
 
 - `search_documents`: searches the checked-in Salesforce document corpus.
-- `get_case_record`: returns a Case record from the local mock CRM data.
-- `get_case_metadata`: returns mock Salesforce describe metadata for Case.
-- `get_error_logs`: returns mock diagnostic entries associated with a Case.
+- `get_case_record`: returns a Case record from mock data or a configured live Salesforce org.
+- `get_case_metadata`: returns mock or live Salesforce describe metadata for Case.
+- `get_error_logs`: returns Case-related or recent errors. Live validation failures include their rule and formula when available.
+- `get_apex_log_body`: retrieves a full debug log by ID in live Salesforce mode when the error excerpts are insufficient.
 
-The three CRM data tools return both `"data_source": "mock"` and
-`"is_mock": true`. Their deterministic fixture uses Case ID
-`500000000000001AAA`; it is not live Salesforce customer data.
+CRM tools use mock data by default. To enable live Case records, metadata, and
+recent Apex debug-log inspection,
+set `CRM_DATA_SOURCE=salesforce` together with `SALESFORCE_DOMAIN`,
+`SALESFORCE_CLIENT_ID`, and `SALESFORCE_CLIENT_SECRET`. Mock responses return `"data_source":
+"mock"` and `"is_mock": true`; their deterministic fixture uses Case ID
+`500000000000001AAA`.
 
 The smoke test uses the real SDK stdio client to verify initialization,
-`tools/list`, generated input schemas, and `tools/call` for all four tools. It
-also verifies the strategy and mock Case ID allowlists, the `top_k` range of
+`tools/list`, generated input schemas, and `tools/call` in mock mode. It
+also verifies the strategy allowlist and Case ID format, the `top_k` range of
 1 through 10, invalid arguments, Mock markers, and a 20-second per-call client
 timeout. The MCP server reserves stdout for protocol messages and writes its
 startup log to stderr.

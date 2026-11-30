@@ -13,6 +13,7 @@ except ImportError:  # Support the repository's existing src-on-sys.path scripts
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DOCUMENTS = ROOT / "data" / "processed" / "documents.jsonl"
 DEFAULT_DENSE_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+DEFAULT_EMBEDDING_CACHE = ROOT / "data" / "processed" / "embedding_cache"
 ALLOWED_STRATEGIES = {"bm25", "dense", "hybrid_rrf"}
 
 
@@ -23,9 +24,13 @@ class DocumentSearchService:
         self,
         documents_path: Path = DEFAULT_DOCUMENTS,
         dense_model: str = DEFAULT_DENSE_MODEL,
+        embedding_cache_dir: Path | None = DEFAULT_EMBEDDING_CACHE,
     ) -> None:
         self.documents_path = Path(documents_path)
         self.dense_model = dense_model
+        self.embedding_cache_dir = (
+            Path(embedding_cache_dir) if embedding_cache_dir is not None else None
+        )
         self.documents = self._load_documents(self.documents_path)
         self.documents_by_id = {
             document["doc_id"]: document for document in self.documents
@@ -53,7 +58,11 @@ class DocumentSearchService:
         if strategy == "bm25":
             retriever = BM25Retriever(self.documents)
         elif strategy == "dense":
-            retriever = DenseRetriever(self.documents, model_name=self.dense_model)
+            retriever = DenseRetriever(
+                self.documents,
+                model_name=self.dense_model,
+                cache_dir=self.embedding_cache_dir,
+            )
         else:
             bm25 = self._get_retriever("bm25")
             dense = self._get_retriever("dense")

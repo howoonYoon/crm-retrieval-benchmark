@@ -1,12 +1,17 @@
 from __future__ import annotations
 
+import hashlib
+import logging
 import re
 from dataclasses import dataclass
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import numpy as np
 
 
 TOKEN_RE = re.compile(r"[A-Za-z0-9_]+")
+LOGGER = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -54,17 +59,103 @@ class DenseRetriever:
         self,
         documents: list[dict],
         model_name: str = "sentence-transformers/all-MiniLM-L6-v2",
+        cache_dir: Path | None = None,
     ):
         from sentence_transformers import SentenceTransformer
 
         self.doc_ids = [document["doc_id"] for document in documents]
-        self.model = SentenceTransformer(model_name)
+        try:
+            self.model = SentenceTransformer(
+                model_name,
+                local_files_only=True,
+            )
+        except OSError:
+            self.model = SentenceTransformer(model_name)
         texts = [document_text(document) for document in documents]
-        self.embeddings = self.model.encode(
-            texts,
-            normalize_embeddings=True,
-            show_progress_bar=True,
+        self.cache_path = self._cache_path(cache_dir, model_name, texts)
+        self.embeddings = self._load_embeddings()
+
+        if self.embeddings is None:
+            self.embeddings = np.asarray(
+                self.model.encode(
+                    texts,
+                    normalize_embeddings=True,
+                    show_progress_bar=True,
+                )
+            )
+            self._save_embeddings()
+
+    def _cache_path(
+        self,
+        cache_dir: Path | None,
+        model_name: str,
+        texts: list[str],
+    ) -> Path | None:
+        if cache_dir is None:
+            return None
+
+        digest = hashlib.sha256()
+        digest.update(model_name.encode("utf-8"))
+        for doc_id, text in zip(self.doc_ids, texts):
+            digest.update(b"\0")
+            digest.update(doc_id.encode("utf-8"))
+            digest.update(b"\0")
+            digest.update(text.encode("utf-8"))
+
+        model_slug = re.sub(r"[^A-Za-z0-9_.-]+", "-", model_name).strip("-")
+        return Path(cache_dir) / (
+            f"{model_slug}-{digest.hexdigest()[:16]}.npz"
         )
+
+    def _load_embeddings(self) -> np.ndarray | None:
+        if self.cache_path is None or not self.cache_path.exists():
+            return None
+
+        try:
+            with np.load(self.cache_path, allow_pickle=False) as cached:
+                cached_ids = cached["doc_ids"].astype(str).tolist()
+                embeddings = np.asarray(cached["embeddings"])
+
+            if cached_ids != self.doc_ids or embeddings.shape[0] != len(self.doc_ids):
+                raise ValueError("Embedding cache does not match the document corpus")
+
+            LOGGER.info("Loaded dense embeddings from %s", self.cache_path)
+            return embeddings
+        except (OSError, ValueError, KeyError):
+            LOGGER.warning(
+                "Ignoring invalid dense embedding cache: %s",
+                self.cache_path,
+                exc_info=True,
+            )
+            return None
+
+    def _save_embeddings(self) -> None:
+        if self.cache_path is None:
+            return
+
+        self.cache_path.parent.mkdir(parents=True, exist_ok=True)
+        temporary_path: Path | None = None
+
+        try:
+            with NamedTemporaryFile(
+                mode="wb",
+                dir=self.cache_path.parent,
+                prefix=f".{self.cache_path.stem}-",
+                suffix=".tmp",
+                delete=False,
+            ) as temporary:
+                temporary_path = Path(temporary.name)
+                np.savez_compressed(
+                    temporary,
+                    doc_ids=np.asarray(self.doc_ids),
+                    embeddings=self.embeddings,
+                )
+
+            temporary_path.replace(self.cache_path)
+            LOGGER.info("Saved dense embeddings to %s", self.cache_path)
+        finally:
+            if temporary_path is not None and temporary_path.exists():
+                temporary_path.unlink()
 
     def search(self, query: str, top_k: int = 5) -> list[SearchResult]:
         query_embedding = self.model.encode(

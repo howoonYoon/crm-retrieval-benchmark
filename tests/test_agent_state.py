@@ -1,21 +1,22 @@
 import unittest
+
 from langchain_core.messages import HumanMessage
 
 from agent.state import AgentState
+
+
 class AgentStateTests(unittest.TestCase):
-    def test_initial_state_has_no_tool_calls(self):
+    def test_initial_state_has_no_tool_attempts(self):
         state: AgentState = {
-            "messages":[
-                HumanMessage(content='Case 12345 오류를 분석해줘')
-            ],
+            "messages": [HumanMessage(content="Case 오류를 분석해줘")],
             "case_id": None,
             "evidence": [],
-            "tool_calls": [],
             "attempted_calls": set(),
-            "answer": None,
+            "tool_call_count": 0,
         }
 
-        self.assertEqual(state["tool_calls"], [])
+        self.assertEqual(state["tool_call_count"], 0)
+        self.assertEqual(state["attempted_calls"], set())
         self.assertIsNone(state["case_id"])
 
 

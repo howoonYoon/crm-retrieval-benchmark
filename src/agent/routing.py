@@ -5,6 +5,16 @@ from typing import Literal
 from langchain_core.messages import AIMessage
 from agent.state import AgentState
 
+def route_after_parse(
+        state: AgentState,
+)-> Literal['decide','end']:
+    '''Stop when parsing produced an input-validation response '''
+    last_message = state['messages'][-1]
+
+    if isinstance(last_message, AIMessage):
+        return 'end'
+    return 'decide'
+
 
 def route_after_decide(
     state: AgentState,

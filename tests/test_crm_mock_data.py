@@ -37,6 +37,14 @@ class CRMMockDataTests(unittest.TestCase):
         self.assertEqual(response["count"], len(response["logs"]))
         self.assertGreater(response["count"], 0)
 
+    def test_recent_error_logs_do_not_require_case_id(self):
+        response = get_error_logs()
+
+        self.assertEqual(response["scope"], "recent")
+        self.assertIsNone(response["case_id"])
+        self.assertGreater(response["count"], 0)
+        self.assertTrue(all(log["level"] == "ERROR" for log in response["logs"]))
+
     def test_unknown_case_id_is_rejected(self):
         for function in (get_case_record, get_error_logs):
             with self.subTest(function=function.__name__):

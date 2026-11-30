@@ -80,12 +80,32 @@ def normalize_evidence(
         return [
             Evidence(
                 evidence_type="log",
-                summary=str(log.get("message", "")),
+                summary=str(
+                    log.get("message")
+                    or "\n".join(log.get("errors", []))
+                    or f"{log.get('operation', 'Salesforce operation')} error"
+                ),
                 source_ref=str(log.get("log_id", "unknown")),
                 data=log,
             )
             for log in logs
             if isinstance(log, dict)
+        ]
+
+    if tool_name == "get_apex_log_body":
+        log_id = data.get("log_id")
+        body = data.get("body")
+        if not isinstance(log_id, str) or not isinstance(body, str):
+            raise ValueError("Missing Apex debug log ID or body.")
+        if not body.strip():
+            return []
+        return [
+            Evidence(
+                evidence_type="log",
+                summary="Full Apex debug log in the tool result.",
+                source_ref=log_id,
+                data={"log_id": log_id},
+            )
         ]
 
     raise ValueError(f"Unsupported MCP tool: {tool_name}")

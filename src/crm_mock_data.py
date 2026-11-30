@@ -142,20 +142,29 @@ def get_case_metadata() -> dict[str, Any]:
     }
 
 
-def get_error_logs(case_id: str) -> dict[str, Any]:
-    """Return mock diagnostic log entries associated with a Case ID."""
-    normalized_case_id = case_id.strip()
-    if not normalized_case_id:
-        raise ValueError("case_id must not be empty")
-    if normalized_case_id not in _CASE_RECORDS:
+def get_error_logs(case_id: str | None = None) -> dict[str, Any]:
+    """Return mock Case-specific logs or the most recent mock errors."""
+    normalized_case_id = case_id.strip() if case_id else None
+    if normalized_case_id is not None and normalized_case_id not in _CASE_RECORDS:
         raise ValueError(f"Case record not found: {normalized_case_id}")
 
-    logs = deepcopy(_ERROR_LOGS.get(normalized_case_id, []))
+    if normalized_case_id is None:
+        logs = [
+            deepcopy(log)
+            for case_logs in _ERROR_LOGS.values()
+            for log in case_logs
+            if log.get("level") == "ERROR"
+        ]
+        logs.sort(key=lambda log: str(log.get("timestamp", "")), reverse=True)
+    else:
+        logs = deepcopy(_ERROR_LOGS.get(normalized_case_id, []))
+
     return {
         "schema_version": "1.0",
         "status": "ok",
         "data_source": "mock",
         "is_mock": True,
+        "scope": "case" if normalized_case_id else "recent",
         "case_id": normalized_case_id,
         "count": len(logs),
         "logs": logs,

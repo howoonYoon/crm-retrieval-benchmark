@@ -1,6 +1,7 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -10,7 +11,7 @@ from mcp_server import mcp  # noqa: E402
 
 
 class MCPToolRegistrationTests(unittest.IsolatedAsyncioTestCase):
-    async def test_all_four_tools_are_registered(self):
+    async def test_all_tools_are_registered(self):
         tools = await mcp.list_tools()
         tools_by_name = {tool.name: tool for tool in tools}
 
@@ -21,6 +22,7 @@ class MCPToolRegistrationTests(unittest.IsolatedAsyncioTestCase):
                 "get_case_record",
                 "get_case_metadata",
                 "get_error_logs",
+                "get_apex_log_body",
             },
         )
         self.assertEqual(
@@ -42,25 +44,27 @@ class MCPToolRegistrationTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(
             tools_by_name["get_case_record"].input_schema["properties"]["case_id"][
-                "const"
+                "pattern"
             ],
-            MOCK_CASE_ID,
+            r"^500[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?$",
         )
         self.assertNotIn("required", tools_by_name["get_case_metadata"].input_schema)
+        self.assertNotIn("required", tools_by_name["get_error_logs"].input_schema)
         self.assertEqual(
-            tools_by_name["get_error_logs"].input_schema["required"], ["case_id"]
+            tools_by_name["get_apex_log_body"].input_schema["required"], ["log_id"]
         )
 
     async def test_registered_tools_return_structured_content(self):
-        case_result = await mcp.call_tool(
-            "get_case_record",
-            {"case_id": MOCK_CASE_ID},
-        )
-        metadata_result = await mcp.call_tool("get_case_metadata", {})
-        logs_result = await mcp.call_tool(
-            "get_error_logs",
-            {"case_id": MOCK_CASE_ID},
-        )
+        with patch.dict("os.environ", {"CRM_DATA_SOURCE": "mock"}):
+            case_result = await mcp.call_tool(
+                "get_case_record",
+                {"case_id": MOCK_CASE_ID},
+            )
+            metadata_result = await mcp.call_tool("get_case_metadata", {})
+            logs_result = await mcp.call_tool(
+                "get_error_logs",
+                {"case_id": MOCK_CASE_ID},
+            )
         search_result = await mcp.call_tool(
             "search_documents",
             {"query": "Email-to-Case routing address", "top_k": 1, "strategy": "bm25"},

@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -17,6 +18,7 @@ EXPECTED_TOOLS = {
     "get_case_record",
     "get_case_metadata",
     "get_error_logs",
+    "get_apex_log_body",
 }
 MOCK_CASE_ID = "500000000000001AAA"
 CALL_TIMEOUT_SECONDS = 20
@@ -45,11 +47,13 @@ async def confirm_invalid_args(
 
 async def run_smoke_test() -> dict[str, Any]:
     """Verify initialization, discovery, schemas, calls, and validation over stdio."""
+    os.environ["CRM_DATA_SOURCE"] = "mock"
     
     # StdioServerParameters: stdio 방식으로 MCP 서버 실행할때 필요한 설정
     server = StdioServerParameters(
         command=sys.executable, #실행중인 Python interpreter 로 실행
         args=[str(SERVER_PATH)],
+        env={**os.environ, "CRM_DATA_SOURCE": "mock"},
         cwd=PROJECT_ROOT,
     )
 
@@ -79,8 +83,8 @@ async def run_smoke_test() -> dict[str, Any]:
             and search_schema["properties"]["top_k"].get("maximum") == 10,
             "strategy_allowlist": search_schema["properties"]["strategy"].get("enum")
             == ["bm25", "dense", "hybrid_rrf"],
-            "case_id_allowlist": case_schema["properties"]["case_id"].get("const")
-            == MOCK_CASE_ID,
+            "case_id_format": case_schema["properties"]["case_id"].get("pattern")
+            == r"^500[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?$",
         }
         if not all(schema_checks.values()):
             raise RuntimeError(f"MCP schema validation failed: {schema_checks}")
@@ -145,6 +149,12 @@ async def run_smoke_test() -> dict[str, Any]:
                 client,
                 "get_case_record",
                 {"case_id": "500000000000999AAA"},
+            ),
+            "apex_log_id_invalid": await confirm_invalid_args(
+                client, "get_apex_log_body", {"log_id": "invalid"}
+            ),
+            "apex_log_body_unavailable_in_mock": await confirm_invalid_args(
+                client, "get_apex_log_body", {"log_id": "07L000000000001AAA"}
             ),
         }
         if not all(invalid_args.values()):

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import sys
 from pathlib import Path
 from types import TracebackType
@@ -29,11 +30,16 @@ class MCPClient:
         server = StdioServerParameters(
             command = sys.executable,
             args=[str(SERVER_PATH)],
-            cwd = PROJECT_ROOT
+            cwd = PROJECT_ROOT,
+            env={
+                name: os.environ[name]
+                for name in ("CRM_DATA_SOURCE",)
+                if name in os.environ
+            },
         )
         self._context = Client(
             server,
-            read_timeout_seconds=10,
+            read_timeout_seconds=60,
         )
         self.client = await self._context.__aenter__()
         return self
