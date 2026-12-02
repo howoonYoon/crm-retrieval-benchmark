@@ -26,4 +26,4 @@ plot:
 	$(PYTHON) src/plot_results.py
 
 clean-results:
-	$(PYTHON) -c "from pathlib import Path; [p.unlink() for p in Path('results').glob('*') if p.is_file()]"
+	$(PYTHON) -c "from pathlib import Path; root = Path('evaluation/retrieval/results'); [(root / name).unlink(missing_ok=True) for name in ('metrics.csv', 'per_query_results.csv', 'metrics_plot.png')]"

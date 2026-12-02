@@ -33,7 +33,10 @@ class MCPClient:
             cwd = PROJECT_ROOT,
             env={
                 name: os.environ[name]
-                for name in ("CRM_DATA_SOURCE",)
+                for name in (
+                    "CRM_DATA_SOURCE", "REDIS_URL", "SALESFORCE_DOMAIN",
+                    "SALESFORCE_CLIENT_ID", "SALESFORCE_CLIENT_SECRET",
+                )
                 if name in os.environ
             },
         )

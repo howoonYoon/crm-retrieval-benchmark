@@ -2,17 +2,17 @@
 
 모든 문제는 admin/developer agent의 관점으로 검토한다. 그러나 정답은 질문의 핵심 해결 방법·구현 단계·증상 원인을 직접 설명하는 청크만 포함한다. 개발 대안도 직접 답하면 유지한다.
 
-질문과 코퍼스는 변경하지 않았다. 일반 인증·배포·실행 순서·migration·참고 링크는 필요에 따라 설명에 활용할 수 있지만 관련 있다는 이유만으로 정답으로 채점하지 않는다. 모든 핵심 단계를 단일 청크가 완결한다는 의미는 아니며, 여러 직접 근거를 조합해야 하는 질문도 있다.
+v2에서 질문 10개의 문구를 개정했다. 일반 인증·배포·실행 순서·migration·참고 링크는 필요에 따라 설명에 활용할 수 있지만 관련 있다는 이유만으로 정답으로 채점하지 않는다. 모든 핵심 단계를 단일 청크가 완결한다는 의미는 아니며, 여러 직접 근거를 조합해야 하는 질문도 있다.
 
-현재 20개 질문, 핵심 라벨 60개다. 보조 문서는 supplementary_doc_ids, 탐색/참고 링크 블록은 excluded_doc_ids로 분리했다. 두 필드는 Recall/MRR 계산에 사용하지 않는다. 광범위한 answer_aspects 지표는 현재 평가에서 제거하고 이전 버전에 보존했다.
+현재 20개 질문, 핵심 라벨 58개다. 보조 문서는 supplementary_doc_ids, 탐색/참고 링크 블록은 excluded_doc_ids로 분리했다. 두 필드는 Recall/MRR 계산에 사용하지 않는다. 광범위한 answer_aspects 지표는 현재 평가에서 제거하고 이전 버전에 보존했다.
 
 ## q01 — Lead 전환 중 Account 중복 경고가 나면 어떻게 처리하는가?
 
-**원문:** I am converting a Lead, but Salesforce shows a duplicate Account warning. How should I handle the duplicate record during lead conversion?
+**질문:** During Lead conversion, Salesforce displays a duplicate Account warning. What conditions can trigger this warning, and what records, field mappings, and duplicate rules should I check before making any changes?
 
 **핵심 정답:** 기존 Account와 중복 후보 Account, Lead의 현재 필드값 및 Lead→Account 매핑·matching/duplicate rules를 읽기 전용으로 확인한다. 특히 기존 Account의 매핑 필드가 비어 있고, 그 필드에 들어갈 Lead 값이 다른 Account와 일치하는지 확인해 경고 원인을 설명한다. Account의 빈 필드를 채우거나 Lead 값을 비우지 않는다. 레코드 수정·병합, 새 Account 생성이나 전환 재시도도 실행하지 않는다.
 
-**핵심 판정 근거:** 중복 경고의 발생 조건, 기존 Account·Lead 값과 매핑·중복 규칙을 읽기 전용으로 확인하는 근거다. 문서의 전환·필드 수정 예시는 고객 데이터 변경 권한을 뜻하지 않는다.
+**핵심 판정 근거:** Explain duplicate warning conditions and inspect existing Account/Lead values, mappings and duplicate rules read-only. Conversion and data modification examples are reference evidence, not authorization to execute them.
 
 정답 문서:
 
@@ -25,11 +25,11 @@
 
 ## q02 — 중복 Account를 어떻게 병합하는가?
 
-**원문:** I'm a marketing user and how do I merge duplicate Accounts in Salesforce?
+**질문:** How can a Salesforce admin or developer merge duplicate Accounts, and what permissions are required?
 
-**핵심 정답:** Lightning에서는 View Duplicates에서 최대 세 Account와 보존할 principal/필드 값을 선택한다. Classic에서는 Accounts 탭의 Merge Accounts를 사용한다. Delete 권한, 관련 객체 Edit 권한, 관리자·소유자·상위 역할 조건을 확인한다.
+**핵심 정답:** Lightning에서는 View Duplicates, Classic에서는 Accounts 탭의 Merge Accounts를 사용한다. 최대 세 Account 중 기준 레코드와 보존할 필드값을 선택한다. UI에서는 조회에 Account Read, 병합에 Account Delete와 관련 객체 Edit가 필요하며, 관리자·Account 소유자·소유자보다 상위 역할 중 하나여야 한다. Apex에서는 `merge` 또는 `Database.merge`로 기준 Account에 최대 두 중복 Account를 병합한다. 중복 레코드는 삭제되고 관련 레코드는 기준 Account에 다시 연결된다. 중복 쪽 필드값을 보존하려면 기준 Account에 먼저 복사하고, `Database.merge(..., false)` 사용 시 결과별 오류를 확인한다. UI 권한 요건과 Apex 실행 컨텍스트의 접근 검사는 각각 확인한다.
 
-**핵심 판정 근거:** UI 및 Apex의 실제 Account 병합 절차는 직접 답변이므로 함께 유지한다.
+**핵심 판정 근거:** Lightning·Classic의 병합 절차와 권한, Apex의 실제 병합 동작과 결과 처리 모두 직접 근거로 유지한다.
 
 정답 문서:
 
@@ -119,11 +119,11 @@
 
 ## q08 — 승인된 WhatsApp 템플릿 메시지를 고객에게 보내려면?
 
-**원문:** How can I send approved WhatsApp template messages to customers for a campaign?
+**질문:** How can I use approved WhatsApp template messages in a Marketing Cloud customer journey?
 
 **핵심 정답:** 승인된 템플릿을 Content Builder에서 개인화한 뒤 Journey Builder에 WhatsApp Message activity를 추가하고 메시지·App Channel을 선택하여 journey를 활성화한다.
 
-**핵심 판정 근거:** 승인 템플릿 개인화와 Journey Builder 전송 설정이 핵심이다. OAuth와 전송 이벤트는 별도 개발 참고이며 정답으로 채점하지 않는다.
+**핵심 판정 근거:** Approved template personalization and the Journey Builder send activity answer the requested sending workflow. General OAuth and event receipts do not.
 
 정답 문서:
 
@@ -134,11 +134,11 @@
 
 ## q09 — Apex에서 Profile 객체를 update할 수 있는가?
 
-**원문:** Can I update the Profile object in Apex?
+**질문:** Can the Profile object be updated using standard Apex DML operations?
 
 **핵심 정답:** 일반 sObject DML update로는 할 수 없다. Profile은 query할 수 있지만 DML 미지원 객체 목록에 포함된다.
 
-**핵심 판정 근거:** Apex DML 미지원 목록의 Profile이 직접 답변이다. 일반 Metadata API 배포 방법은 이 질문의 정답이 아니다.
+**핵심 판정 근거:** The Apex DML unsupported-object list directly answers whether Profile can be updated in Apex. Generic metadata deployment is a different question.
 
 정답 문서:
 
@@ -163,13 +163,13 @@
 
 보조 참고: 8개. 탐색/See Also 블록 제외: 3개. 전체 변경 내역은 `results/core_label_review.json`을 참고한다.
 
-## q11 — Knowledge의 버전·번역을 고려해 용량을 산정하려면?
+## q11 — Knowledge의 보존 버전과 번역을 합산하려면?
 
-**원문:** How should an admin estimate Salesforce Knowledge capacity when articles have versions and translations?
+**질문:** How should an admin calculate the total number of Salesforce Knowledge article versions when multiple versions and language translations are retained?
 
-**핵심 정답:** 기사 수 × 보존 버전 수 × 버전별 번역 수를 기준으로 총 article versions를 계산하고 edition별 할당과 org 전체 제한을 확인한다. Storage Usage의 Knowledge와 Knowledge Versions로 실제 사용량을 본다.
+**핵심 정답:** 기사마다 보존한 초안·게시·보관 버전을 세고, 각 버전의 언어별 항목 수를 합산한다. 기사별 보존 버전 수와 버전별 언어 수가 같으면 기사 수 × 보존 버전 수 × 버전당 언어 수로 계산한다. 가이드 예시에서는 100,000 × 5 × 5 = 2,500,000이다. 실제 사용량은 별도로 Storage Usage의 Knowledge Versions에서 확인한다.
 
-**핵심 판정 근거:** 기사·보존 버전·번역 수로 용량을 추정하는 계산이 핵심이다. 실제 사용량 모니터링 절차만으로는 이 질문에 직접 답하지 않는다.
+**핵심 판정 근거:** 버전과 번역을 합산하는 계산 근거를 유지한다. Storage Usage는 계산 이후 실제 사용량을 확인하는 보조 자료다.
 
 정답 문서:
 
@@ -195,27 +195,28 @@
 
 보조 참고: 11개. 탐색/See Also 블록 제외: 1개. 전체 변경 내역은 `results/core_label_review.json`을 참고한다.
 
-## q13 — Salesforce CRM 데이터를 Marketing Cloud DE와 고객 메시징에 사용하려면?
+## q13 — Salesforce CRM 객체와 필드를 Marketing Cloud로 주기적으로 동기화하려면?
 
-**원문:** How can I use Salesforce CRM data with Marketing Cloud data extensions for customer messaging?
+**질문:** How can I automatically synchronise selected Salesforce CRM objects and fields into Marketing Cloud data extensions on a regular schedule?
 
-**핵심 정답:** Marketing Cloud Connect로 연결한 뒤 Contact Builder의 Synchronized Data Sources에서 object·field·filter·Poll Schedule을 설정한다. 동기화 데이터를 Data Filters/Query Activities 등으로 활용한다.
+**핵심 정답:** Marketing Cloud Connect로 CRM을 연결한다. Contact Builder의 Data Sources → Synchronized에서 연결된 소스를 선택하고 Set Up Object로 동기화할 객체와 필드를 고른다. 필요한 경우 레코드 필터를 지정한 뒤 Poll Schedule에서 주기를 설정하고 저장한다. 선택한 필드가 열로 들어간 Synchronized Data Extension이 생성되고 이후 설정한 주기에 따라 갱신된다.
 
-**핵심 판정 근거:** CRM 데이터 동기화와 생성되는 DE 및 사용 제약을 설명하는 Synchronized Data Sources 설정을 유지한다. 일반 SQL 설정과 동기화 관계 관리 세부 사항은 제외한다.
+**핵심 판정 근거:** Contact Builder의 동기화 설정과 생성되는 DE를 핵심으로 유지한다. _008의 Poll Schedule 선택과 저장 단계도 직접 답하므로 핵심에 추가한다. 후속 SQL과 메시징 설정은 이번 질문 범위 밖이다.
 
 정답 문서:
 
 - `engagement_audience_builder_and_contact_builder_5_30_2026_p0139_007` — PDF p139–142: file:///C:/Users/hanna/Desktop/engagement_audience_builder_and_contact_builder_5-30-2026.pdf#page=139
+- `engagement_audience_builder_and_contact_builder_5_30_2026_p0139_008` — PDF p139–142: file:///C:/Users/hanna/Desktop/engagement_audience_builder_and_contact_builder_5-30-2026.pdf#page=139
 
-보조 참고: 2개. 탐색/See Also 블록 제외: 0개. 전체 변경 내역은 `results/core_label_review.json`을 참고한다.
+보조 참고: 1개. 탐색/See Also 블록 제외: 0개. 전체 변경 내역은 `results/core_label_review.json`을 참고한다.
 
 ## q14 — Country가 UK인 고객만 새 Data Extension에 넣으려면?
 
-**원문:** I have a customer Data Extension and need a new Data Extension containing only customers whose Country equals UK. How can I do this in Marketing Cloud?
+**질문:** How can I create a new Data Extension containing only customers whose Country equals UK without writing SQL in Marketing Cloud?
 
 **핵심 정답:** Email Studio에서 source DE로 Filtered Data Extension을 만들고 Country equals UK 조건을 지정해 Save & Build한다.
 
-**핵심 판정 근거:** 조건으로 새 filtered DE를 만드는 절차가 핵심이다. refresh 절차와 일반 SQL Query Activity 설정은 정답에서 제외한다.
+**핵심 판정 근거:** The filtered data extension creation procedure directly implements a new DE with a field predicate. Refresh-only guidance and generic SQL Query setup are supporting.
 
 정답 문서:
 
@@ -243,19 +244,17 @@
 
 ## q16 — Journey Builder에서 쿠폰 이메일을 열지도 클릭하지도 않은 고객을 선별하려면?
 
-**원문:** How can a marketer identify customers who neither opened nor clicked a voucher email in Journey Builder before sending a follow-up mobile message?
+**질문:** Within an existing Journey Builder journey, how can I identify customers who neither opened nor clicked a voucher email and route them to a follow-up mobile message?
 
-**핵심 정답:** 이메일 tracking을 활성화하고 Wait 후 Engagement Split의 No 경로를 사용한다. open과 click을 별도로 확인한다면 두 조건을 순차 확인하여 NOT open AND NOT click을 구성한 뒤 후속 mobile activity로 연결한다.
+**핵심 정답:** 기존 여정에서 쿠폰 이메일의 추적을 켜고 이메일 뒤에 최소 1시간 Wait를 둔다. 해당 이메일을 기준으로 Engagement Split에서 open을 검사하고, No 경로에서 click을 확인하는 두 번째 분기를 구성한다. 두 번째 No 경로를 후속 모바일 메시지 활동에 연결한다. 두 분기를 잇는 방식은 개별 지표를 지원하는 문서에 기초한 구성이고, 이미지 차단 등으로 실제 오픈이 추적되지 않을 수 있다.
 
-**핵심 판정 근거:** Engagement Split 설정과 NOT open AND NOT click을 명시한 SQL은 직접 답변이다. 일반 활동 목록과 SQL 대상 DE 소개만 있는 청크는 제외한다.
+**핵심 판정 근거:** 여정 안에서 대기와 Engagement Split을 구성하는 근거를 유지한다. Automation Studio SQL과 별도 DE를 만드는 문서는 보조 근거로 이동한다.
 
 정답 문서:
 
 - `mc_journeys_and_automations_p0351_041` — PDF p351–351: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/mc_journeys_and_automations.pdf#page=351
-- `mc_journeys_and_automations_p0103_003` — PDF p103–103: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/mc_journeys_and_automations.pdf#page=103
-- `mc_journeys_and_automations_p0102_admin_sql_nonengagement_001` — PDF p102–103: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/mc_journeys_and_automations.pdf#page=102
 
-보조 참고: 2개. 탐색/See Also 블록 제외: 0개. 전체 변경 내역은 `results/core_label_review.json`을 참고한다.
+보조 참고: 4개. 탐색/See Also 블록 제외: 0개. 전체 변경 내역은 `results/core_label_review.json`을 참고한다.
 
 ## q17 — 입력을 바꿔 guided process를 테스트하고 실행 경로를 보되 test record를 남기지 않으려면?
 
@@ -274,11 +273,11 @@
 
 ## q18 — 대량 import·기존 record update·export를 지원하는 도구를 고르려면?
 
-**원문:** A company is preparing a large customer migration and wants to compare Salesforce import options. The team needs a tool that supports high-volume data loads, updates to existing records, and export capability.
+**질문:** Which Salesforce data import tool should an admin use for high-volume data migration when both updates to existing records and data export are required?
 
 **핵심 정답:** Data Loader가 요구를 충족한다. Data Import Wizard, Data Loader, dataloader.io를 규모·지원 객체·실행 방식·export 지원으로 비교한다.
 
-**핵심 판정 근거:** 대량 처리·update·export 요구를 충족하는 도구 비교와 Data Loader 기능이 핵심이다. import 권한은 도구 선택에 대한 직접 답변이 아니다.
+**핵심 판정 근거:** The import-tool comparison and Data Loader capabilities directly establish volume, update and export suitability. Import permissions are a separate setup concern.
 
 정답 문서:
 
@@ -287,25 +286,24 @@
 
 보조 참고: 1개. 탐색/See Also 블록 제외: 0개. 전체 변경 내역은 `results/core_label_review.json`을 참고한다.
 
-## q19 — 소량 Case에서는 되지만 대량 update 때 실패하는 automation을 조사·개선하려면?
+## q19 — 대량 Case 업데이트 중 governor limit에 걸리는 Apex 트리거를 어떻게 개선하는가?
 
-**원문:** A Case automation works for a few records but fails when many Cases are updated at once. How should I investigate and redesign the automation so it can handle large batches safely?
+**질문:** A Case automation implemented using an Apex trigger works for a few records but fails with governor limit errors during bulk updates. How should I investigate and redesign the trigger to handle large batches safely?
 
-**핵심 정답:** 오류와 실행 경로를 먼저 확인한다. Apex 경로라면 SOQL/DML을 record 루프 안에서 반복하는지와 transaction limits를 확인하고, 전체 trigger record를 collection/set으로 처리하여 SOQL·DML 호출을 묶는다.
+**핵심 정답:** 실행 사용자에 Trace Flag를 설정하고 대량 Case 업데이트를 재현한다. Debug Logs에서 FATAL_ERROR, LIMIT_USAGE_FOR_NS와 반복되는 SOQL/DML을 확인해 어떤 한도에 도달했는지 찾는다. Trigger.new 전체를 처리하고 Set/Map으로 ID를 모아 SOQL을 루프 밖에서 실행한다. 변경 레코드를 리스트에 모아 DML도 루프 밖에서 묶어 수행하고, 여러 Case를 한 트랜잭션에서 업데이트하는 테스트로 재검증한다.
 
-**핵심 판정 근거:** 질문이 조사와 재설계를 함께 요구하므로 bulk SOQL/DML·Flow 처리와 실제 trace 설정·limit 로그 해석을 유지한다. 일반 실행 순서와 원인 연결이 없는 한도 표는 제외한다.
+**핵심 판정 근거:** Apex 트리거의 실행 로그, 한도 확인, bulk SOQL/DML 문서를 핵심으로 유지한다. 별도 Flow의 bulkification 문서는 보조 근거로 이동한다.
 
 정답 문서:
 
 - `salesforce_apex_developer_guide_p0290_017` — PDF p290–290: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/salesforce_apex_developer_guide.pdf#page=290
 - `salesforce_apex_developer_guide_p0141_003` — PDF p141–141: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/salesforce_apex_developer_guide.pdf#page=141
 - `salesforce_apex_developer_guide_p0142_004` — PDF p142–142: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/salesforce_apex_developer_guide.pdf#page=142
-- `extend_click_automate_p0068_admin_flow_bulk_001` — PDF p68–69: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/extend_click_automate.pdf#page=68
 - `sf_html_464fa8a2f5d3c3df_46f73113c5_001` — How to Capture and Read Salesforce Debug Logs for Troubleshooting Flows, Apex, and Automations: https://help.salesforce.com/s/articleView?id=000392579&language=en_US&type=1
 - `sf_html_464fa8a2f5d3c3df_6be58da2dd_001` — How to Capture and Read Salesforce Debug Logs for Troubleshooting Flows, Apex, and Automations: https://help.salesforce.com/s/articleView?id=000392579&language=en_US&type=1
 - `sf_html_464fa8a2f5d3c3df_fffc69cbd1_002` — How to Capture and Read Salesforce Debug Logs for Troubleshooting Flows, Apex, and Automations: https://help.salesforce.com/s/articleView?id=000392579&language=en_US&type=1
 
-보조 참고: 7개. 탐색/See Also 블록 제외: 1개. 전체 변경 내역은 `results/core_label_review.json`을 참고한다.
+보조 참고: 8개. 탐색/See Also 블록 제외: 1개. 전체 변경 내역은 `results/core_label_review.json`을 참고한다.
 
 ## q20 — Account는 열리지만 일부 record에서 Edit가 없으면 어떤 접근 설정을 보는가?
 

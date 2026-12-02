@@ -4,7 +4,7 @@ Only relevant_doc_ids below count as gold. Supplementary context remains in the 
 
 ## q01
 
-I am converting a Lead, but Salesforce shows a duplicate Account warning. How should I handle the duplicate record during lead conversion?
+During Lead conversion, Salesforce displays a duplicate Account warning. What conditions can trigger this warning, and what records, field mappings, and duplicate rules should I check before making any changes?
 
 - `sales_core_p0096_002` — PDF p96–96: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/sales_core.pdf#page=96
 - `sales_core_p0095_001` — PDF p95–95: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/sales_core.pdf#page=95
@@ -13,7 +13,7 @@ I am converting a Lead, but Salesforce shows a duplicate Account warning. How sh
 
 ## q02
 
-I'm a marketing user and how do I merge duplicate Accounts in Salesforce?
+How can a Salesforce admin or developer merge duplicate Accounts, and what permissions are required?
 
 - `sales_core_p0218_022` — PDF p218–218: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/sales_core.pdf#page=218
 - `sales_core_p0220_023` — PDF p220–220: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/sales_core.pdf#page=220
@@ -59,14 +59,14 @@ How can I update an Opportunity field before the record is saved without writing
 
 ## q08
 
-How can I send approved WhatsApp template messages to customers for a campaign?
+How can I use approved WhatsApp template messages in a Marketing Cloud customer journey?
 
 - `mc_journeys_and_automations_p0321_034` — PDF p321–321: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/mc_journeys_and_automations.pdf#page=321
 - `mc_journeys_and_automations_p0322_035` — PDF p322–322: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/mc_journeys_and_automations.pdf#page=322
 
 ## q09
 
-Can I update the Profile object in Apex?
+Can the Profile object be updated using standard Apex DML operations?
 
 - `salesforce_apex_developer_guide_p0169_008` — PDF p169–169: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/salesforce_apex_developer_guide.pdf#page=169
 
@@ -81,7 +81,7 @@ How can I route work to a different queue based on agent availability?
 
 ## q11
 
-How should an admin estimate Salesforce Knowledge capacity when articles have versions and translations?
+How should an admin calculate the total number of Salesforce Knowledge article versions when multiple versions and language translations are retained?
 
 - `lightning_knowledge_guide_p0011_007` — PDF p11–11: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/lightning_knowledge_guide.pdf#page=11
 
@@ -97,13 +97,14 @@ How do I add logic so that when a Case is created or updated, a field on the rel
 
 ## q13
 
-How can I use Salesforce CRM data with Marketing Cloud data extensions for customer messaging?
+How can I automatically synchronise selected Salesforce CRM objects and fields into Marketing Cloud data extensions on a regular schedule?
 
 - `engagement_audience_builder_and_contact_builder_5_30_2026_p0139_007` — PDF p139–142: file:///C:/Users/hanna/Desktop/engagement_audience_builder_and_contact_builder_5-30-2026.pdf#page=139
+- `engagement_audience_builder_and_contact_builder_5_30_2026_p0139_008` — PDF p139–142: file:///C:/Users/hanna/Desktop/engagement_audience_builder_and_contact_builder_5-30-2026.pdf#page=139
 
 ## q14
 
-I have a customer Data Extension and need a new Data Extension containing only customers whose Country equals UK. How can I do this in Marketing Cloud?
+How can I create a new Data Extension containing only customers whose Country equals UK without writing SQL in Marketing Cloud?
 
 - `mc_email_p0129_011` — PDF p129–129: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/mc_email.pdf#page=129
 
@@ -119,11 +120,9 @@ A custom field was added in the layout and deployed successfully, but it does no
 
 ## q16
 
-How can a marketer identify customers who neither opened nor clicked a voucher email in Journey Builder before sending a follow-up mobile message?
+Within an existing Journey Builder journey, how can I identify customers who neither opened nor clicked a voucher email and route them to a follow-up mobile message?
 
 - `mc_journeys_and_automations_p0351_041` — PDF p351–351: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/mc_journeys_and_automations.pdf#page=351
-- `mc_journeys_and_automations_p0103_003` — PDF p103–103: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/mc_journeys_and_automations.pdf#page=103
-- `mc_journeys_and_automations_p0102_admin_sql_nonengagement_001` — PDF p102–103: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/mc_journeys_and_automations.pdf#page=102
 
 ## q17
 
@@ -134,19 +133,18 @@ A sales team uses a guided process that collects deal information and creates an
 
 ## q18
 
-A company is preparing a large customer migration and wants to compare Salesforce import options. The team needs a tool that supports high-volume data loads, updates to existing records, and export capability.
+Which Salesforce data import tool should an admin use for high-volume data migration when both updates to existing records and data export are required?
 
 - `setup_p0411_003` — PDF p411–411: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/setup.pdf#page=411
 - `setup_p0439_013` — PDF p439–439: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/setup.pdf#page=439
 
 ## q19
 
-A Case automation works for a few records but fails when many Cases are updated at once. How should I investigate and redesign the automation so it can handle large batches safely?
+A Case automation implemented using an Apex trigger works for a few records but fails with governor limit errors during bulk updates. How should I investigate and redesign the trigger to handle large batches safely?
 
 - `salesforce_apex_developer_guide_p0290_017` — PDF p290–290: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/salesforce_apex_developer_guide.pdf#page=290
 - `salesforce_apex_developer_guide_p0141_003` — PDF p141–141: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/salesforce_apex_developer_guide.pdf#page=141
 - `salesforce_apex_developer_guide_p0142_004` — PDF p142–142: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/salesforce_apex_developer_guide.pdf#page=142
-- `extend_click_automate_p0068_admin_flow_bulk_001` — PDF p68–69: https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/extend_click_automate.pdf#page=68
 - `sf_html_464fa8a2f5d3c3df_46f73113c5_001` — How to Capture and Read Salesforce Debug Logs for Troubleshooting Flows, Apex, and Automations: https://help.salesforce.com/s/articleView?id=000392579&language=en_US&type=1
 - `sf_html_464fa8a2f5d3c3df_6be58da2dd_001` — How to Capture and Read Salesforce Debug Logs for Troubleshooting Flows, Apex, and Automations: https://help.salesforce.com/s/articleView?id=000392579&language=en_US&type=1
 - `sf_html_464fa8a2f5d3c3df_fffc69cbd1_002` — How to Capture and Read Salesforce Debug Logs for Troubleshooting Flows, Apex, and Automations: https://help.salesforce.com/s/articleView?id=000392579&language=en_US&type=1

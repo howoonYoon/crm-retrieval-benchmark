@@ -61,6 +61,10 @@ def extract_log_errors(body: str) -> tuple[list[str], list[dict[str, str]]]:
     return errors, validation_failures
 
 
+class SalesforceAuthenticationError(Exception):
+    """Salesforce rejected the configured credentials."""
+
+
 class SalesforceClient:
     def __init__(self):
         self.domain = os.environ["SALESFORCE_DOMAIN"].rstrip("/")
@@ -79,6 +83,8 @@ class SalesforceClient:
                     "client_secret": self.client_secret,
                 },
             )
+            if response.status_code in {400, 401, 403}:
+                raise SalesforceAuthenticationError("Salesforce authentication failed.")
             response.raise_for_status()
             data = response.json()
 
@@ -106,6 +112,8 @@ class SalesforceClient:
                     headers={"Authorization": f"Bearer {self.access_token}"},
                     params=params,
                 )
+                if response.status_code == 401:
+                    raise SalesforceAuthenticationError("Salesforce authentication failed.")
 
             response.raise_for_status()
             return response
@@ -143,6 +151,8 @@ class SalesforceClient:
             "OwnerId",
             "Subject",
             "Description",
+            "Support_Tier__c",
+            "Resolution_Notes__c",
         }
 
         return {
@@ -154,6 +164,14 @@ class SalesforceClient:
                     "type": field["type"],
                     "updateable": field["updateable"],
                     "nillable": field["nillable"],
+                    **(
+                        {
+                            "picklistValues": field.get("picklistValues", []),
+                            "restrictedPicklist": field.get("restrictedPicklist"),
+                        }
+                        if field["type"] in {"picklist", "multipicklist"}
+                        else {}
+                    ),
                 }
                 for field in result["fields"]
                 if field["name"] in target_fields
@@ -188,7 +206,7 @@ class SalesforceClient:
         ):
             raise ValueError("Invalid Salesforce Case record ID")
 
-        logs = await self.list_apex_logs(limit=50)
+        logs = await self.list_apex_logs(limit=100)
         matches = []
 
         for log in logs:

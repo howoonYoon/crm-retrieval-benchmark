@@ -48,9 +48,11 @@ def parse_request(state: AgentState) -> dict[str, Any]:
     """Validate the request and initialize per-question tool state."""
 
     question = get_latest_user_text(state)
+    previous_case_id = state.get("case_id")
+    case_id = extract_case_id(question) or previous_case_id
     turn_state: dict[str, Any] = {
-        "case_id": extract_case_id(question) or state.get("case_id"),
-        "evidence": [],
+        "case_id": case_id,
+        "evidence": state.get("evidence", []) if case_id == previous_case_id else [],
         "attempted_calls": set(),
         "tool_call_count": 0,
     }

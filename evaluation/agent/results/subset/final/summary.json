@@ -1,0 +1,10 @@
+{
+  "status": "completed",
+  "cases_requested": 2,
+  "cases_run": 2,
+  "completed": 2,
+  "errors": 0,
+  "tool_selection_passes": 2,
+  "answer_scoring": "not_run",
+  "live_preconditions": "not_independently_verified"
+}

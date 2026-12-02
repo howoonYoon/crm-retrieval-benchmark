@@ -72,6 +72,39 @@ The response contains a schema version, status, selected strategy, and an
 title, excerpt, section, source URL, and source type so an MCP server can return
 the object without additional conversion.
 
+## Project layout
+
+```text
+frontend/app.py    Streamlit chat interface
+backend/api.py     FastAPI chat endpoint and session handling
+src/agent/         Shared agent and CLI
+src/mcp_server.py   MCP server for document search and Salesforce tools
+data/              Document corpus and benchmark queries
+tests/             Agent, API, and retrieval tests
+evaluation/        Retrieval benchmark and agent evaluation inputs
+```
+
+Run the commands below from the repository root.
+
+## Run the full stack with Docker Compose
+
+Start Docker Desktop and set `OPENAI_API_KEY` and `OPENAI_MODEL` in `.env`.
+Compose passes `.env` to the backend at runtime. To use a configured Salesforce
+organization, set `CRM_DATA_SOURCE=salesforce` in `.env` along with its credentials.
+
+```cmd
+docker compose up -d --build
+docker compose ps
+```
+
+- Streamlit runs at `http://127.0.0.1:18501`.
+- FastAPI docs run at `http://127.0.0.1:18000/docs`.
+- Redis is available on `127.0.0.1:16379` for local development. The containers use the Compose service names to connect.
+
+Set `FRONTEND_PORT`, `BACKEND_PORT`, or `REDIS_PORT` in `.env` to override the host ports.
+Use `docker compose logs -f backend frontend` to see service logs. Use `docker compose stop`
+to stop the stack and retain Redis data.
+
 ## Run the troubleshooting agent locally
 
 Set `OPENAI_API_KEY` and `OPENAI_MODEL` in `.env`. From the repository root in PowerShell, run:
@@ -83,6 +116,73 @@ python -m agent.runner
 ```
 
 Ask about Case `500000000000001AAA`, then ask a follow-up about the same Case without repeating its ID. The CLI keeps one in-memory conversation per run. Type `/exit` to end the session.
+
+## Run the chat API locally
+
+Use the same `.env` settings as the CLI. From the repository root in Windows Command Prompt:
+
+```cmd
+set "PYTHONPATH=src"
+set "CRM_DATA_SOURCE=mock"
+python -m uvicorn backend.api:app
+```
+
+Open `http://127.0.0.1:8000/docs` and try `POST /chat` with a JSON body such as
+`{"question":"Check the error logs for Case 500000000000001AAA."}`. The response contains
+`answer` and `session_id`. Send that `session_id` with your next question to continue
+the conversation. Omit it to start a new conversation. Use `salesforce` in place of
+`mock` to use the configured Salesforce organization.
+
+### Run with Redis
+
+Start Redis 8 with Docker Compose, then start the API using the same `.env` settings.
+
+```cmd
+python -m pip install -r requirements.txt
+docker compose up -d redis
+set "PYTHONPATH=src"
+set "CRM_DATA_SOURCE=mock"
+set "REDIS_URL=redis://127.0.0.1:16379/0"
+python -m uvicorn backend.api:app
+```
+
+The MCP server caches document search results for 15 minutes by corpus, model,
+query, search strategy, and result count. Repeating a search logs `Redis document
+cache hit`. Salesforce record and log lookups bypass this cache.
+
+FastAPI stores LangGraph checkpoints in Redis. Restart FastAPI and send a follow-up
+using the same `session_id` to verify that the conversation resumes. The Compose
+volume also keeps Redis data across container restarts. Without `REDIS_URL`, FastAPI
+uses process memory and document searches run without a Redis cache.
+
+## Run the Streamlit chat UI
+
+With the chat API running, open a second terminal in the repository root and run:
+
+```cmd
+python -m streamlit run frontend/app.py --server.address 127.0.0.1
+```
+
+Open `http://127.0.0.1:8501`. The UI sends follow-ups with the current chat's
+session ID. Select **New chat** to start a new chat. If the API runs on another local
+port, set `CHAT_API_URL` to its base URL before starting Streamlit.
+
+## Trace agent runs with LangSmith
+
+Add these values to the project `.env` file to enable tracing:
+
+```dotenv
+LANGSMITH_TRACING=true
+LANGSMITH_API_KEY=your_langsmith_api_key
+LANGSMITH_PROJECT=salesforce-admin-assistant
+```
+
+Restart the FastAPI server for Streamlit or restart the CLI. Send a question, then
+open **Tracing Projects** in LangSmith and select the configured project. Each
+trace shows graph steps, model calls, and the MCP step with tool and outcome tags.
+Tracing is off by default. The tracer hides question text, answers, tool payloads
+and metadata, and replaces exception details with a generic failure message.
+For a regional LangSmith workspace, set `LANGSMITH_ENDPOINT` to its API endpoint.
 
 ## Local MCP stdio smoke test
 
@@ -129,17 +229,21 @@ startup log to stderr.
 - Core MRR@5: reciprocal rank of the first core-labelled passage in the returned top 5.
 - p95 latency: query-time latency; in the label-only rescore below it is reused from the archived retrieval run.
 
-The 20 queries have 60 core labels. All 594 PDF/HTML chunks remain searchable, including supplementary technical context. Authentication, generic deployment, navigation, broad reference catalogs and unrelated prerequisites are not gold merely because they are useful to an admin.
+The current [query set](docs/query_set.md) has 20 questions and 58 core labels across 594 searchable PDF and HTML chunks. Ten questions were revised on 2026-12-01, and the affected labels were reviewed against the corpus. See the [answer guide](docs/query_answers.md) and [label review](results/core_label_review.json).
 
-Core steps and direct alternatives can produce multiple labels. q19 has seven and q20 has six; the mean theoretical recall@5 ceiling is 0.977381. No labels were selected using retrieval rank. The broader answer_aspects metric is not used in the current version.
+Core steps and direct alternatives can produce multiple labels. In the revised set, q19 and q20 each have six, giving a mean theoretical recall@5 ceiling of 0.983333. Label selection is independent of retrieval rank.
 
 # Results and Evaluation
 
-## Core-only Labels — 2026-10-23
+## Revised Questions — 2026-12-01
+
+See the [aggregate metrics](evaluation/retrieval/results/metrics.csv), [per-query results](evaluation/retrieval/results/per_query_results.csv), and [metrics plot](evaluation/retrieval/results/metrics_plot.png). The revised questions and labels change the evaluation input, so differences from the archived run cannot establish a retrieval improvement.
+
+## Archived Core-only Labels — 2026-10-23
 
 Rescored archived top-5 retrieval results. Corpus and query strings are identical; original measured latency is reused, not measured again.
 
-The saved rankings are unchanged in 80/80 config-query rows. Changes from the previous broad-label version are not model improvements. [Review and comparison](results/core_evaluation_summary.md), [gold source IDs](data/raw/core_labels.json), [question-by-question answers](docs/query_answers.md).
+The saved rankings were identical in all 80 config-query rows under the original wording. [Archived review and comparison](results/core_evaluation_summary.md).
 
 ![Retrieval metrics plot](results/metrics_plot.png)
 
@@ -184,7 +288,7 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Reproduce the reported benchmark results from the checked-in processed corpus:
+Run the revised benchmark from the checked-in processed corpus:
 
 ```bash
 make run
@@ -196,8 +300,9 @@ If `make` is not available on Windows, use the equivalent PowerShell command:
 powershell -ExecutionPolicy Bypass -File scripts/run.ps1
 ```
 
-Both commands write `results/metrics.csv`, `results/per_query_results.csv`, and
-`results/metrics_plot.png`.
+Both commands write `metrics.csv`, `per_query_results.csv`, and `metrics_plot.png`
+under `evaluation/retrieval/results/`. See the [evaluation layout](evaluation/README.md)
+for the agent evaluation inputs and result files.
 
 To rebuild the processed corpus from the raw source list before evaluation, the
 local PDF references in `data/raw/source_urls.txt` must also be available on the

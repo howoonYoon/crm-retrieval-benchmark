@@ -1,0 +1,2 @@
+case_id,category,status,duration_ms,tool_selection_pass,missing_tools,unexpected_tools,answer_verdict
+Q10,troubleshooting,completed,69761.7,True,,,not_scored

@@ -3,18 +3,21 @@
 import logging
 import os
 import sys
+from functools import wraps
 from typing import Annotated, Any, Literal
 
+import httpx
 from dotenv import load_dotenv
 from mcp.server import MCPServer
 from pydantic import Field
 
 from crm_mock_data import (
+    CaseNotFoundError,
     get_case_metadata as load_case_metadata,
     get_case_record as load_case_record,
     get_error_logs as load_error_logs,
 )
-from salesforce_client import SalesforceClient
+from salesforce_client import SalesforceAuthenticationError, SalesforceClient
 from search_documents import search_documents as run_document_search
 
 
@@ -63,7 +66,24 @@ def search_documents(
     return run_document_search(query=query, top_k=top_k, strategy=strategy)
 
 
+def report_crm_errors(tool):
+    @wraps(tool)
+    async def wrapped(*args, **kwargs):
+        try:
+            return await tool(*args, **kwargs)
+        except CaseNotFoundError:
+            code = "case_not_found"
+        except SalesforceAuthenticationError:
+            code = "salesforce_authentication_failed"
+        except httpx.TimeoutException:
+            code = "salesforce_timeout"
+        return {"status": "error", "error_code": code}
+
+    return wrapped
+
+
 @mcp.tool()
+@report_crm_errors
 async def get_case_record(case_id: CaseId) -> dict[str, Any]:
     """Retrieve a read-only Salesforce Case record by its Case ID."""
     if not use_live_salesforce():
@@ -71,7 +91,7 @@ async def get_case_record(case_id: CaseId) -> dict[str, Any]:
 
     record = await get_salesforce_client().get_case_record(case_id)
     if record is None:
-        raise ValueError(f"Case record not found: {case_id}")
+        raise CaseNotFoundError(f"Case record not found: {case_id}")
 
     return {
         "schema_version": "1.0",
@@ -84,6 +104,7 @@ async def get_case_record(case_id: CaseId) -> dict[str, Any]:
 
 
 @mcp.tool()
+@report_crm_errors
 async def get_case_metadata() -> dict[str, Any]:
     """Retrieve read-only Salesforce field metadata for the Case object."""
     if not use_live_salesforce():
@@ -104,6 +125,7 @@ async def get_case_metadata() -> dict[str, Any]:
 
 
 @mcp.tool()
+@report_crm_errors
 async def get_error_logs(case_id: CaseId | None = None) -> dict[str, Any]:
     """Retrieve Case-related or recent errors with context for failed validation rules."""
     if not use_live_salesforce():
@@ -126,6 +148,7 @@ async def get_error_logs(case_id: CaseId | None = None) -> dict[str, Any]:
 
 
 @mcp.tool()
+@report_crm_errors
 async def get_apex_log_body(log_id: ApexLogId) -> dict[str, Any]:
     """Read a full live Apex debug log by ID when error excerpts are insufficient."""
     if not use_live_salesforce():

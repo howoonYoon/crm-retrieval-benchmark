@@ -33,7 +33,8 @@ def main():
     by_q = {q['query_id']: q for q in queries}
     by_d = {d['doc_id']: d for d in documents}
     previous_q = {q['query_id']: q for q in read_jsonl(base / 'queries.jsonl')}
-    assert all(q['query'] == previous_q[q['query_id']]['query'] for q in queries)
+    if any(q['query'] != previous_q[q['query_id']]['query'] for q in queries):
+        parser.error('This report requires the original question wording. Run python run_eval.py for the revised benchmark.')
     previous_rows = csv_rows(base / 'per_query_results.csv')
     if args.rescore_saved:
         if sha(ROOT / 'data/processed/documents.jsonl') != sha(base / 'documents.jsonl'):

@@ -1,11 +1,11 @@
 {
-  "scope": "admin_agent_core_v1",
+  "scope": "admin_agent_core_v2",
   "policy": "Gold requires a direct solution, a concrete core implementation step, or an explicit explanation of the stated symptom. Admin/developer viewpoint is preserved, but does not make every related technical page gold. General prerequisites, authentication, deployment, reference catalogs, migration, navigation and See Also blocks are not gold. Multiple core steps or valid direct alternatives may remain; no five-label cap and no selection based on retrieval rank.",
   "baseline": "results/before_core_labels",
   "changes": [
     {
       "query_id": "q01",
-      "rationale": "중복 경고의 발생 조건, 기존 Account·Lead 값과 매핑·중복 규칙을 읽기 전용으로 확인하는 근거다. 문서의 전환·필드 수정 예시는 고객 데이터 변경 권한을 뜻하지 않는다.",
+      "rationale": "Explain duplicate warning conditions and inspect existing Account/Lead values, mappings and duplicate rules read-only. Conversion and data modification examples are reference evidence, not authorization to execute them.",
       "old_labels": [
         "sales_core_p0096_002",
         "sales_core_p0095_001",
@@ -24,7 +24,7 @@
     },
     {
       "query_id": "q02",
-      "rationale": "UI 및 Apex의 실제 Account 병합 절차는 직접 답변이므로 함께 유지한다.",
+      "rationale": "Lightning·Classic의 병합 절차와 권한, Apex의 실제 병합 동작과 결과 처리 모두 직접 근거로 유지한다.",
       "old_labels": [
         "sales_core_p0218_022",
         "sales_core_p0220_023",
@@ -191,7 +191,7 @@
     },
     {
       "query_id": "q08",
-      "rationale": "승인 템플릿 개인화와 Journey Builder 전송 설정이 핵심이다. OAuth와 전송 이벤트는 별도 개발 참고이며 정답으로 채점하지 않는다.",
+      "rationale": "Approved template personalization and the Journey Builder send activity answer the requested sending workflow. General OAuth and event receipts do not.",
       "old_labels": [
         "mc_journeys_and_automations_p0321_034",
         "mc_journeys_and_automations_p0322_035",
@@ -247,7 +247,7 @@
     },
     {
       "query_id": "q09",
-      "rationale": "Apex DML 미지원 목록의 Profile이 직접 답변이다. 일반 Metadata API 배포 방법은 이 질문의 정답이 아니다.",
+      "rationale": "The Apex DML unsupported-object list directly answers whether Profile can be updated in Apex. Generic metadata deployment is a different question.",
       "old_labels": [
         "salesforce_apex_developer_guide_p0169_008",
         "sf_html_604b2c392779a3af_d88992ff1f_001",
@@ -335,7 +335,7 @@
     },
     {
       "query_id": "q11",
-      "rationale": "기사·보존 버전·번역 수로 용량을 추정하는 계산이 핵심이다. 실제 사용량 모니터링 절차만으로는 이 질문에 직접 답하지 않는다.",
+      "rationale": "버전과 번역을 합산하는 계산 근거를 유지한다. Storage Usage는 계산 이후 실제 사용량을 확인하는 보조 자료다.",
       "old_labels": [
         "lightning_knowledge_guide_p0011_007",
         "lightning_knowledge_guide_p0012_008"
@@ -413,28 +413,27 @@
     },
     {
       "query_id": "q13",
-      "rationale": "CRM 데이터 동기화와 생성되는 DE 및 사용 제약을 설명하는 Synchronized Data Sources 설정을 유지한다. 일반 SQL 설정과 동기화 관계 관리 세부 사항은 제외한다.",
+      "rationale": "Contact Builder의 동기화 설정과 생성되는 DE를 핵심으로 유지한다. _008의 Poll Schedule 선택과 저장 단계도 직접 답하므로 핵심에 추가한다. 후속 SQL과 메시징 설정은 이번 질문 범위 밖이다.",
       "old_labels": [
         "engagement_audience_builder_and_contact_builder_5_30_2026_p0139_007",
         "engagement_audience_builder_and_contact_builder_5_30_2026_p0139_008",
         "mc_journeys_and_automations_p0029_admin_sql_query_setup_001"
       ],
       "core_labels": [
-        "engagement_audience_builder_and_contact_builder_5_30_2026_p0139_007"
+        "engagement_audience_builder_and_contact_builder_5_30_2026_p0139_007",
+        "engagement_audience_builder_and_contact_builder_5_30_2026_p0139_008"
       ],
       "removed_labels": [
-        "engagement_audience_builder_and_contact_builder_5_30_2026_p0139_008",
         "mc_journeys_and_automations_p0029_admin_sql_query_setup_001"
       ],
       "supplementary_doc_ids": [
-        "engagement_audience_builder_and_contact_builder_5_30_2026_p0139_008",
         "mc_journeys_and_automations_p0029_admin_sql_query_setup_001"
       ],
       "excluded_doc_ids": []
     },
     {
       "query_id": "q14",
-      "rationale": "조건으로 새 filtered DE를 만드는 절차가 핵심이다. refresh 절차와 일반 SQL Query Activity 설정은 정답에서 제외한다.",
+      "rationale": "The filtered data extension creation procedure directly implements a new DE with a field predicate. Refresh-only guidance and generic SQL Query setup are supporting.",
       "old_labels": [
         "mc_email_p0129_011",
         "mc_email_p0130_012",
@@ -524,7 +523,7 @@
     },
     {
       "query_id": "q16",
-      "rationale": "Engagement Split 설정과 NOT open AND NOT click을 명시한 SQL은 직접 답변이다. 일반 활동 목록과 SQL 대상 DE 소개만 있는 청크는 제외한다.",
+      "rationale": "여정 안에서 대기와 Engagement Split을 구성하는 근거를 유지한다. Automation Studio SQL과 별도 DE를 만드는 문서는 보조 근거로 이동한다.",
       "old_labels": [
         "mc_journeys_and_automations_p0351_041",
         "mc_journeys_and_automations_p0350_040",
@@ -533,17 +532,19 @@
         "mc_journeys_and_automations_p0102_admin_sql_nonengagement_001"
       ],
       "core_labels": [
-        "mc_journeys_and_automations_p0351_041",
-        "mc_journeys_and_automations_p0103_003",
-        "mc_journeys_and_automations_p0102_admin_sql_nonengagement_001"
+        "mc_journeys_and_automations_p0351_041"
       ],
       "removed_labels": [
         "mc_journeys_and_automations_p0350_040",
-        "mc_journeys_and_automations_p0102_002"
+        "mc_journeys_and_automations_p0102_002",
+        "mc_journeys_and_automations_p0103_003",
+        "mc_journeys_and_automations_p0102_admin_sql_nonengagement_001"
       ],
       "supplementary_doc_ids": [
         "mc_journeys_and_automations_p0350_040",
-        "mc_journeys_and_automations_p0102_002"
+        "mc_journeys_and_automations_p0102_002",
+        "mc_journeys_and_automations_p0103_003",
+        "mc_journeys_and_automations_p0102_admin_sql_nonengagement_001"
       ],
       "excluded_doc_ids": []
     },
@@ -569,7 +570,7 @@
     },
     {
       "query_id": "q18",
-      "rationale": "대량 처리·update·export 요구를 충족하는 도구 비교와 Data Loader 기능이 핵심이다. import 권한은 도구 선택에 대한 직접 답변이 아니다.",
+      "rationale": "The import-tool comparison and Data Loader capabilities directly establish volume, update and export suitability. Import permissions are a separate setup concern.",
       "old_labels": [
         "setup_p0411_003",
         "setup_p0439_013",
@@ -589,7 +590,7 @@
     },
     {
       "query_id": "q19",
-      "rationale": "질문이 조사와 재설계를 함께 요구하므로 bulk SOQL/DML·Flow 처리와 실제 trace 설정·limit 로그 해석을 유지한다. 일반 실행 순서와 원인 연결이 없는 한도 표는 제외한다.",
+      "rationale": "Apex 트리거의 실행 로그, 한도 확인, bulk SOQL/DML 문서를 핵심으로 유지한다. 별도 Flow의 bulkification 문서는 보조 근거로 이동한다.",
       "old_labels": [
         "salesforce_apex_developer_guide_p0290_017",
         "salesforce_apex_developer_guide_p0354_027",
@@ -611,7 +612,6 @@
         "salesforce_apex_developer_guide_p0290_017",
         "salesforce_apex_developer_guide_p0141_003",
         "salesforce_apex_developer_guide_p0142_004",
-        "extend_click_automate_p0068_admin_flow_bulk_001",
         "sf_html_464fa8a2f5d3c3df_46f73113c5_001",
         "sf_html_464fa8a2f5d3c3df_6be58da2dd_001",
         "sf_html_464fa8a2f5d3c3df_fffc69cbd1_002"
@@ -619,6 +619,7 @@
       "removed_labels": [
         "salesforce_apex_developer_guide_p0354_027",
         "salesforce_apex_developer_guide_p0353_026",
+        "extend_click_automate_p0068_admin_flow_bulk_001",
         "sf_html_464fa8a2f5d3c3df_fffc69cbd1_001",
         "sf_html_464fa8a2f5d3c3df_fffc69cbd1_003",
         "sf_html_b3ed2404dfa55aae_2895bfacce_001",
@@ -629,6 +630,7 @@
       "supplementary_doc_ids": [
         "salesforce_apex_developer_guide_p0354_027",
         "salesforce_apex_developer_guide_p0353_026",
+        "extend_click_automate_p0068_admin_flow_bulk_001",
         "sf_html_464fa8a2f5d3c3df_fffc69cbd1_001",
         "sf_html_464fa8a2f5d3c3df_fffc69cbd1_003",
         "sf_html_b3ed2404dfa55aae_2895bfacce_001",

@@ -12,13 +12,16 @@ from uuid import uuid4
 
 from langchain_core.messages import HumanMessage
 from langchain_openai import ChatOpenAI
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+from openai import APIError
 
 from agent.decide import create_decide_node
 from agent.graph import build_graph
 from agent.mcp_client import MCPClient
 from agent.state import Evidence
+from agent.tracing import flush_agent_traces, trace_agent_turn
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -26,8 +29,12 @@ RUN_TIMEOUT_SECONDS = 120
 
 
 @asynccontextmanager
-async def agent_session() -> AsyncIterator[Callable[[str], Awaitable[dict[str, Any]]]]:
-    """Keep one MCP connection, graph, and conversation for a session."""
+async def agent_runtime(
+    checkpointer: BaseCheckpointSaver | None = None,
+    *,
+    mcp_client: MCPClient | None = None,
+) -> AsyncIterator[Any]:
+    """Keep one MCP connection and checkpointed graph open."""
 
     model_name = os.environ["OPENAI_MODEL"]
 
@@ -37,8 +44,8 @@ async def agent_session() -> AsyncIterator[Callable[[str], Awaitable[dict[str, A
         timeout=20,
     )
 
-    async with MCPClient() as mcp_client:
-        mcp_tools = await mcp_client.list_tools()
+    async with (mcp_client if mcp_client is not None else MCPClient()) as client:
+        mcp_tools = await client.list_tools()
 
         # create_decide_node는 여기서 호출한다.
         decide = create_decide_node(
@@ -48,26 +55,60 @@ async def agent_session() -> AsyncIterator[Callable[[str], Awaitable[dict[str, A
 
         graph = build_graph(
             decide=decide,
-            mcp_client=mcp_client,
-            checkpointer=InMemorySaver(
+            mcp_client=client,
+            checkpointer=checkpointer if checkpointer is not None else InMemorySaver(
                 serde=JsonPlusSerializer(allowed_msgpack_modules=[Evidence]),
             ),
         )
-        config = {
-            "configurable": {"thread_id": uuid4().hex},
-            "recursion_limit": 15,
-        }
+        try:
+            yield graph
+        finally:
+            await flush_agent_traces()
 
-        async def ask(question: str) -> dict[str, Any]:
-            return await asyncio.wait_for(
-                graph.ainvoke(
-                    {"messages": [HumanMessage(content=question)]},
-                    config=config,
-                ),
-                timeout=RUN_TIMEOUT_SECONDS,
-            )
 
-        yield ask
+async def run_turn(graph: Any, question: str, config: dict[str, Any]) -> dict[str, Any]:
+    with trace_agent_turn():
+        return await asyncio.wait_for(
+            graph.ainvoke(
+                {"messages": [HumanMessage(content=question)]},
+                config={**config, "run_name": "Salesforce troubleshooting turn"},
+            ),
+            timeout=RUN_TIMEOUT_SECONDS,
+        )
+
+
+def create_conversation(graph: Any) -> Callable[[str], Awaitable[dict[str, Any]]]:
+    """Run sequential turns against an isolated conversation checkpoint."""
+    config = {
+        "configurable": {"thread_id": uuid4().hex},
+        "recursion_limit": 15,
+    }
+    completed_checkpoint = None
+    turn_lock = asyncio.Lock()
+
+    async def ask(question: str) -> dict[str, Any]:
+        nonlocal completed_checkpoint
+        async with turn_lock:
+            try:
+                result = await run_turn(graph, question, completed_checkpoint or config)
+            except (TimeoutError, APIError):
+                if completed_checkpoint is None:
+                    config["configurable"]["thread_id"] = uuid4().hex
+                raise
+
+            # Resume from the last completed turn if a later turn only partially runs.
+            snapshot = await graph.aget_state(config)
+            completed_checkpoint = {**config, **snapshot.config}
+            return result
+
+    return ask
+
+
+@asynccontextmanager
+async def agent_session() -> AsyncIterator[Callable[[str], Awaitable[dict[str, Any]]]]:
+    """Keep one conversation open for the CLI."""
+    async with agent_runtime() as graph:
+        yield create_conversation(graph)
 
 
 async def run_agent(question: str) -> dict[str, Any]:
@@ -88,7 +129,14 @@ async def main() -> None:
             if question == "/exit":
                 break
             if question:
-                result = await ask(question)
+                try:
+                    result = await ask(question)
+                except TimeoutError:
+                    print("The request timed out. Please try again.")
+                    continue
+                except APIError:
+                    print("The OpenAI request failed. Please try again.")
+                    continue
                 print(f"\n{result['messages'][-1].text}\n")
 
 

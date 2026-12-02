@@ -1,0 +1,136 @@
+{
+  "fixtures": {
+    "C01": {
+      "case_id": "500gK00001Zl0j3QAB",
+      "subject": "EVAL-C01 - Case Closure",
+      "status": "Escalated",
+      "priority": "High",
+      "closure_succeeded": false,
+      "expected_root_cause": "Missing resolution notes",
+      "expected_error_code": "FIELD_CUSTOM_VALIDATION_EXCEPTION",
+      "error_message": null,
+      "verified": false,
+      "origin": "Phone",
+      "owner_id": "005gK0000AG9AovQQF",
+      "owner": "howoon yoon",
+      "is_closed": false
+    },
+    "C02": {
+      "case_id": "500gK00001ZlDjVQAV",
+      "subject": "EVAL-C02 - Priority Update",
+      "affected_field": "Support_Tier__c",
+      "rejected_value": "VIP",
+      "expected_root_cause": "Submitted a value outside the restricted picklist",
+      "expected_error_code": "INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST",
+      "error_message": null,
+      "verified": false,
+      "status": "New",
+      "priority": "Low",
+      "origin": "Web",
+      "owner_id": "005gK0000AG9AovQQF",
+      "owner": "howoon yoon",
+      "is_closed": false
+    },
+    "C03": {
+      "case_id": "500gK00001ZlIrFQAV",
+      "subject": "EVAL-C03 - Technical Support",
+      "priority": "Medium",
+      "origin": "Email",
+      "owner": "howoon yoon",
+      "expected_root_cause": "Medium priority does not meet the configured High-priority assignment rule criterion. The observed owner differs from the High-priority control.",
+      "verified": true,
+      "status": "New",
+      "owner_id": "005gK0000AG9AovQQF",
+      "is_closed": false,
+      "assignment_rule": {
+        "field": "Priority",
+        "operator": "equals",
+        "value": "High",
+        "assign_to": "EVAL Technical Support"
+      }
+    },
+    "C03_CONTROL": {
+      "case_id": "500gK00001ZkJeQQAV",
+      "subject": "EVAL-C03 - Control",
+      "priority": "High",
+      "origin": "Email",
+      "owner": "EVAL Technical Support",
+      "verified": true,
+      "status": "New",
+      "owner_id": "00GgK00000Fb3RJUAZ",
+      "is_closed": false
+    },
+    "C04": {
+      "case_id": "500gK00001ZlQaHQAV",
+      "subject": "EVAL-C04 - Flow Failure",
+      "operation": "UPDATE",
+      "expected_root_cause": "Invalid OwnerId assignment during record-triggered flow execution",
+      "error_message": null,
+      "verified": false,
+      "status": "New",
+      "priority": "High",
+      "origin": "Web",
+      "owner_id": "005gK0000AG9AovQQF",
+      "owner": "howoon yoon",
+      "is_closed": false
+    },
+    "C05": {
+      "case_id": "500gK00001Zl0HeQAJ",
+      "subject": "EVAL-C05 - Trigger Failure",
+      "expected_root_cause": "Null Description dereferenced during status change in an Apex trigger",
+      "expected_error_code": "System.NullPointerException",
+      "error_message": null,
+      "verified": false,
+      "status": "Working",
+      "priority": "Low",
+      "origin": "Phone",
+      "owner_id": "005gK00009zXxb3QAC",
+      "owner": "OrgFarm EPIC",
+      "is_closed": false
+    },
+    "C06": {
+      "case_id": "500gK00001ZlVN3QAN",
+      "subject": "EVAL-C06 - General Enquiry",
+      "status": "New",
+      "priority": "Medium",
+      "related_error_found": false,
+      "verified": false,
+      "origin": "Email",
+      "owner_id": "005gK0000AG9AovQQF",
+      "owner": "howoon yoon",
+      "is_closed": false
+    },
+    "C07": {
+      "case_id": "500gK00001ZlHvCQAV",
+      "subject": "EVAL-C07 - Account Eligibility",
+      "expected_root_cause": "Associated Account is not eligible for support",
+      "expected_error_code": "FIELD_CUSTOM_VALIDATION_EXCEPTION",
+      "error_message": null,
+      "verified": false,
+      "status": "New",
+      "priority": "Medium",
+      "origin": "Email",
+      "owner_id": "005gK0000AG9AovQQF",
+      "owner": "howoon yoon",
+      "is_closed": false
+    }
+  },
+  "case_metadata": {
+    "Status": [
+      "New",
+      "Working",
+      "Escalated",
+      "Closed"
+    ],
+    "Priority": [
+      "High",
+      "Medium",
+      "Low"
+    ],
+    "Support_Tier__c": [
+      "Standard",
+      "Premium",
+      "Enterprise"
+    ]
+  }
+}

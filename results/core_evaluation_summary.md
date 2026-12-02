@@ -1,5 +1,7 @@
 # Core-only relevance evaluation — 2026-10-23
 
+This report covers the October question wording and labels. See the [revised query set](../docs/query_set.md) and [new run](../evaluation/retrieval/results/metrics.csv) for the December benchmark.
+
 20 unchanged questions and 594 unchanged corpus documents. Gold labels decrease from 170 to 60; 99 references remain supplementary and 11 navigation/See Also blocks are excluded from gold. All sources remain in the corpus.
 
 Rescored archived top-5 retrieval results. Corpus and query strings are identical; original measured latency is reused, not measured again.

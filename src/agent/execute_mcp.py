@@ -9,6 +9,7 @@ from time import perf_counter
 from typing import Any, Callable
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+from langsmith.run_helpers import get_current_run_tree
 
 from agent.mcp_client import MCPClient
 from agent.normalize_evidence import normalize_evidence
@@ -18,6 +19,9 @@ from agent.state import AgentState, Evidence
 LOGGER = logging.getLogger(__name__)
 MAX_TOOL_CALLS = 6
 TOOL_TIMEOUT_SECONDS = 60
+ALLOWED_TOOL_NAMES = {
+    "search_documents", "get_case_record", "get_case_metadata", "get_error_logs", "get_apex_log_body",
+}
 
 CASE_ID_TOOLS = {
     "get_case_record",
@@ -138,6 +142,9 @@ def create_execute_mcp_node(
                 attempted = False
             )
 
+        if name not in ALLOWED_TOOL_NAMES:
+            return build_result(state, call, "rejected", error="Tool is not available.")
+
         if make_call_key(name,args) in state['attempted_calls']:
             return build_result(
                 state, call, 'rejected',
@@ -180,11 +187,14 @@ def create_execute_mcp_node(
             )
 
             if result.is_error:
-                raise RuntimeError(str(result.content))
+                raise RuntimeError("MCP tool execution failed.")
 
             data = result.structured_content
             if not isinstance(data, dict):
                 raise ValueError('Invalid MCP response schema')
+            if data.get("status") == "error":
+                status = "tool_error"
+                return build_result(state, call, status, data=data, attempted=True)
 
             # 5. Normalize evidence
             evidence = normalize_evidence(name,data)
@@ -200,11 +210,16 @@ def create_execute_mcp_node(
 
         except TimeoutError:
             status, error = 'timeout','MCP tool timed out.'
-        except ValueError as exc:
-            status, error = 'invalid_schema', str(exc)
-        except Exception as exc:
-            status, error = 'tool_error', str(exc)
+        except ValueError:
+            status, error = "invalid_schema", "Invalid tool response."
+        except Exception:
+            status, error = "tool_error", "MCP tool execution failed."
         finally:
+            run = get_current_run_tree()
+            if run is not None:
+                run.add_tags([f"tool:{name}", f"status:{status}"])
+                if strategy is not None:
+                    run.add_tags([f"strategy:{strategy}"])
             LOGGER.info(
                 "MCP tool call turn=%s tool=%r strategy=%s status=%s duration_ms=%.1f",
                 turn_id or "-",

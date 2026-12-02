@@ -1,4 +1,4 @@
-"""Apply an explicit, content-locked core-answer review without changing retrieval inputs."""
+"""Build the current query set and apply its content-locked core-answer review."""
 import csv
 import hashlib
 import json
@@ -56,6 +56,8 @@ def main():
              if key not in {'user_role', 'agent_role', 'answer_constraints', 'expected_source'}}
         qid = q['query_id']
         item = by_plan[qid]
+        q['query'] = item.get('query', q['query'])
+        rationale = item.get('rationale', RATIONALES[qid]) if 'query' in item else RATIONALES[qid]
         if hashlib.sha256(q['query'].encode()).hexdigest() != item['query_sha256']:
             raise ValueError(f'Question changed; review the core labels again: {qid}')
         labels = []
@@ -74,8 +76,8 @@ def main():
         q.pop('answer_aspects', None)
         q['benchmark_scope'] = plan['scope']
         q['relevance_policy'] = 'core_direct_answer_only'
-        q['notes'] = RATIONALES[qid]
-        changes.append({'query_id': qid, 'rationale': RATIONALES[qid], 'old_labels': prior['relevant_doc_ids'], 'core_labels': labels, 'removed_labels': removed, 'supplementary_doc_ids': q['supplementary_doc_ids'], 'excluded_doc_ids': noise})
+        q['notes'] = rationale
+        changes.append({'query_id': qid, 'rationale': rationale, 'old_labels': prior['relevant_doc_ids'], 'core_labels': labels, 'removed_labels': removed, 'supplementary_doc_ids': q['supplementary_doc_ids'], 'excluded_doc_ids': noise})
         queries.append(q)
     validate_inputs(list(docs.values()), queries)
     write_jsonl(ROOT / 'data/processed/queries.jsonl', queries)
@@ -93,16 +95,22 @@ def main():
 
     prior_guide = (baseline / 'query_answers.md').read_text(encoding='utf-8')
     sections = {m.group(1): m.group(0).split('**현재 admin/개발 답변 항목')[0].strip() for m in re.finditer(r'^## (q\d{2}) .*?(?=^## q\d{2} |\Z)', prior_guide, re.M | re.S)}
-    guide = ['# 핵심 정답과 직접 근거', '', '모든 문제는 admin/developer agent의 관점으로 검토한다. 그러나 정답은 질문의 핵심 해결 방법·구현 단계·증상 원인을 직접 설명하는 청크만 포함한다. 개발 대안도 직접 답하면 유지한다.', '', '질문과 코퍼스는 변경하지 않았다. 일반 인증·배포·실행 순서·migration·참고 링크는 필요에 따라 설명에 활용할 수 있지만 관련 있다는 이유만으로 정답으로 채점하지 않는다. 모든 핵심 단계를 단일 청크가 완결한다는 의미는 아니며, 여러 직접 근거를 조합해야 하는 질문도 있다.', '', '현재 20개 질문, 핵심 라벨 60개다. 보조 문서는 supplementary_doc_ids, 탐색/참고 링크 블록은 excluded_doc_ids로 분리했다. 두 필드는 Recall/MRR 계산에 사용하지 않는다. 광범위한 answer_aspects 지표는 현재 평가에서 제거하고 이전 버전에 보존했다.', '']
+    guide = ['# 핵심 정답과 직접 근거', '', '모든 문제는 admin/developer agent의 관점으로 검토한다. 그러나 정답은 질문의 핵심 해결 방법·구현 단계·증상 원인을 직접 설명하는 청크만 포함한다. 개발 대안도 직접 답하면 유지한다.', '', 'v2에서 질문 10개의 문구를 개정했다. 일반 인증·배포·실행 순서·migration·참고 링크는 필요에 따라 설명에 활용할 수 있지만 관련 있다는 이유만으로 정답으로 채점하지 않는다. 모든 핵심 단계를 단일 청크가 완결한다는 의미는 아니며, 여러 직접 근거를 조합해야 하는 질문도 있다.', '', f'현재 20개 질문, 핵심 라벨 {sum(len(q["relevant_doc_ids"]) for q in queries)}개다. 보조 문서는 supplementary_doc_ids, 탐색/참고 링크 블록은 excluded_doc_ids로 분리했다. 두 필드는 Recall/MRR 계산에 사용하지 않는다. 광범위한 answer_aspects 지표는 현재 평가에서 제거하고 이전 버전에 보존했다.', '']
     urls = ['# Core answer source URLs', '', 'Only relevant_doc_ids below count as gold. Supplementary context remains in the corpus.', '']
     for q in queries:
         qid = q['query_id']
+        item = by_plan[qid]
         section = sections[qid]
+        if 'query' in item:
+            section = re.sub(r'^\*\*원문:\*\* .*$', lambda _: '**질문:** ' + q['query'], section, flags=re.M)
+        if 'heading' in item:
+            section = re.sub(r'^## .*', lambda _: f'## {qid} — {item["heading"]}', section, count=1)
         # Retain the question and existing answer, replacing stale broad relevance commentary.
         section = section.split('**근거와 한계:**')[0].strip().replace('**기본 해결 경로:**', '**핵심 정답:**')
-        if qid in ANSWER_OVERRIDES:
-            section = re.sub(r'\*\*핵심 정답:\*\*.*', '**핵심 정답:** ' + ANSWER_OVERRIDES[qid], section)
-        guide.extend([section, '', '**핵심 판정 근거:** ' + RATIONALES[qid], '', '정답 문서:', ''])
+        answer = item.get('answer', ANSWER_OVERRIDES.get(qid))
+        if answer:
+            section = re.sub(r'\*\*핵심 정답:\*\*.*', lambda _: '**핵심 정답:** ' + answer, section)
+        guide.extend([section, '', '**핵심 판정 근거:** ' + q['notes'], '', '정답 문서:', ''])
         urls.extend([f'## {qid}', '', q['query'], ''])
         for i in q['relevant_doc_ids']:
             d = docs[i]
@@ -114,8 +122,8 @@ def main():
         urls.append('')
     (ROOT / 'docs/query_answers.md').write_text('\n'.join(guide), encoding='utf-8')
     (ROOT / 'data/processed/query_label_urls.md').write_text('\n'.join(urls), encoding='utf-8')
-    lines = ['# Core-answer Query Set', '', 'All 20 queries retain the CRM admin/developer perspective and their original wording, requester roles, category and difficulty. Only direct core-answer passages are gold. Useful prerequisites and implementation context are stored separately and receive no Recall/MRR credit.', '', '`relevant_doc_ids`: scored core answers. `supplementary_doc_ids`: non-gold context. `excluded_doc_ids`: navigation or See Also blocks formerly labelled relevant. Broad `answer_aspects` are archived in the previous version; current evaluation reports document recall@5 and MRR@5 only.', '', 'Selection is independent of retrieval rank and has no artificial five-document cap. q19 and q20 can have more than five valid core passages; recall@5 still has a ceiling. See [answers](query_answers.md) and [the explicit review](../data/raw/core_labels.json).', '', '| id | requester | category | difficulty | core labels | non-gold context |', '| --- | --- | --- | --- | ---: | ---: |']
-    lines += [f"| {q['query_id']} | {q['requester_role']} | {q['category']} | {q['difficulty']} | {len(q['relevant_doc_ids'])} | {len(q['supplementary_doc_ids'])} |" for q in queries]
+    lines = ['# Core-answer Query Set', '', 'The benchmark contains 20 queries. Ten questions were revised in v2. Requester roles, categories and difficulty retain their original benchmark annotations. Only direct core-answer passages are gold. Useful prerequisites and implementation context are stored separately and receive no Recall/MRR credit.', '', '`relevant_doc_ids`: scored core answers. `supplementary_doc_ids`: non-gold context. `excluded_doc_ids`: navigation or See Also blocks formerly labelled relevant. Broad `answer_aspects` are archived in the previous version; current evaluation reports document recall@5 and MRR@5 only.', '', 'Selection is independent of retrieval rank and has no artificial five-document cap. Questions with more than five valid core passages have a recall@5 ceiling. See [answers](query_answers.md) and [the explicit review](../data/raw/core_labels.json).', '', '| id | question | requester | category | difficulty | core labels | non-gold context |', '| --- | --- | --- | --- | --- | ---: | ---: |']
+    lines += [f"| {q['query_id']} | {q['query']} | {q['requester_role']} | {q['category']} | {q['difficulty']} | {len(q['relevant_doc_ids'])} | {len(q['supplementary_doc_ids'])} |" for q in queries]
     (ROOT / 'docs/query_set.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
     print(f"Core labels: {sum(len(q['relevant_doc_ids']) for q in queries)}; supplementary: {sum(len(q['supplementary_doc_ids']) for q in queries)}; excluded navigation: {sum(len(q['excluded_doc_ids']) for q in queries)}")
 

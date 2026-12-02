@@ -49,6 +49,15 @@ _CASE_FIELDS: list[dict[str, Any]] = [
     },
     {"name": "Origin", "label": "Case Origin", "type": "picklist", "updateable": True},
     {
+        "name": "Support_Tier__c",
+        "label": "Support Tier",
+        "type": "picklist",
+        "updateable": True,
+        "restrictedPicklist": True,
+        "picklist_values": ["Standard", "Premium", "Enterprise"],
+    },
+    {"name": "Resolution_Notes__c", "label": "Resolution Notes", "type": "textarea", "updateable": True},
+    {
         "name": "AccountId",
         "label": "Account ID",
         "type": "reference",
@@ -107,13 +116,17 @@ _ERROR_LOGS: dict[str, list[dict[str, Any]]] = {
 }
 
 
+class CaseNotFoundError(ValueError):
+    """The requested Case was not found."""
+
+
 def get_case_record(case_id: str) -> dict[str, Any]:
     """Return one mock Case record by Salesforce ID."""
     normalized_case_id = case_id.strip()
     if not normalized_case_id:
         raise ValueError("case_id must not be empty")
     if normalized_case_id not in _CASE_RECORDS:
-        raise ValueError(f"Case record not found: {normalized_case_id}")
+        raise CaseNotFoundError(f"Case record not found: {normalized_case_id}")
 
     return {
         "schema_version": "1.0",
@@ -126,6 +139,13 @@ def get_case_record(case_id: str) -> dict[str, Any]:
 
 def get_case_metadata() -> dict[str, Any]:
     """Return mock Salesforce describe metadata for the Case object."""
+    fields = deepcopy(_CASE_FIELDS)
+    for field in fields:
+        if field["type"] == "picklist":
+            field["picklistValues"] = [
+                {"label": value, "value": value, "active": True, "defaultValue": False}
+                for value in field.get("picklist_values", [])
+            ]
     return {
         "schema_version": "1.0",
         "status": "ok",
@@ -137,7 +157,7 @@ def get_case_metadata() -> dict[str, Any]:
             "queryable": True,
             "createable": True,
             "updateable": True,
-            "fields": deepcopy(_CASE_FIELDS),
+            "fields": fields,
         },
     }
 
@@ -146,7 +166,7 @@ def get_error_logs(case_id: str | None = None) -> dict[str, Any]:
     """Return mock Case-specific logs or the most recent mock errors."""
     normalized_case_id = case_id.strip() if case_id else None
     if normalized_case_id is not None and normalized_case_id not in _CASE_RECORDS:
-        raise ValueError(f"Case record not found: {normalized_case_id}")
+        raise CaseNotFoundError(f"Case record not found: {normalized_case_id}")
 
     if normalized_case_id is None:
         logs = [

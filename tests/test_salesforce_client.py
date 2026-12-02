@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import AsyncMock
 
 from salesforce_client import SalesforceClient
 
@@ -37,6 +38,31 @@ class FixtureSalesforceClient(SalesforceClient):
 
     async def get_apex_log_body(self, log_id):
         return self.bodies[log_id]
+
+
+class SalesforceMetadataTests(unittest.IsolatedAsyncioTestCase):
+    async def test_case_describe_preserves_custom_fields_and_picklist_entries(self):
+        client = FixtureSalesforceClient()
+        values = [
+            {"value": "Premium", "label": "Premium", "active": True},
+            {"value": "VIP", "label": "VIP", "active": False},
+        ]
+        client.get = AsyncMock(return_value={"fields": [
+            {"name": "Support_Tier__c", "label": "Support Tier", "type": "picklist",
+             "updateable": True, "nillable": True, "picklistValues": values,
+             "restrictedPicklist": True},
+            {"name": "Resolution_Notes__c", "label": "Resolution Notes", "type": "textarea",
+             "updateable": True, "nillable": True},
+        ]})
+
+        metadata = await client.get_case_metadata()
+
+        client.get.assert_awaited_once_with("/sobjects/Case/describe")
+        tier, notes = metadata["fields"]
+        self.assertEqual(tier["picklistValues"], values)
+        self.assertTrue(tier["restrictedPicklist"])
+        self.assertEqual(notes["name"], "Resolution_Notes__c")
+        self.assertNotIn("picklistValues", notes)
 
 
 class SalesforceErrorLogTests(unittest.IsolatedAsyncioTestCase):

@@ -1,11 +1,11 @@
 {
-  "scope": "admin_agent_core_v1",
-  "date": "2026-10-23",
+  "scope": "admin_agent_core_v2",
+  "date": "2026-12-01",
   "policy": "Gold requires a direct solution, a concrete core implementation step, or an explicit explanation of the stated symptom. Admin/developer viewpoint is preserved, but does not make every related technical page gold. General prerequisites, authentication, deployment, reference catalogs, migration, navigation and See Also blocks are not gold. Multiple core steps or valid direct alternatives may remain; no five-label cap and no selection based on retrieval rank.",
   "queries": [
     {
       "query_id": "q01",
-      "query_sha256": "fdce90dae3d3a9dea01db09cebf73483a41f04ab8909bf8fb30e984080f75cce",
+      "query_sha256": "32d414c5987bf320b9c61adf9340c1d3fa0f221ec63576c99b4864de8820dfd8",
       "rationale": "Explain duplicate warning conditions and inspect existing Account/Lead values, mappings and duplicate rules read-only. Conversion and data modification examples are reference evidence, not authorization to execute them.",
       "core_labels": [
         {
@@ -24,12 +24,13 @@
           "doc_id": "salesforce_apex_developer_guide_p0156_admin_lead_conversion_001",
           "text_sha256": "052bb3602152213374e526528140e9262d26c0abaf928e6f2550bb4c89c07d08"
         }
-      ]
+      ],
+      "query": "During Lead conversion, Salesforce displays a duplicate Account warning. What conditions can trigger this warning, and what records, field mappings, and duplicate rules should I check before making any changes?"
     },
     {
       "query_id": "q02",
-      "query_sha256": "031fe8468ea3390e9c19064b6858a237835bf11c2f70e23b98a6552f6b3cd268",
-      "rationale": "Direct Account merge procedures in Lightning, Classic and Apex; permissions are part of those procedures.",
+      "query_sha256": "d9b052c297335ee01b227a0f48d8ecca4b0f170e03c74435671dafc940441796",
+      "rationale": "Lightning·Classic의 병합 절차와 권한, Apex의 실제 병합 동작과 결과 처리 모두 직접 근거로 유지한다.",
       "core_labels": [
         {
           "doc_id": "sales_core_p0218_022",
@@ -47,7 +48,9 @@
           "doc_id": "salesforce_apex_developer_guide_p0152_admin_account_merge_002",
           "text_sha256": "56d26b29f9b07bc35fa0a990cf10e8fdd0d6043610e3e51f8d196078a66d55c1"
         }
-      ]
+      ],
+      "query": "How can a Salesforce admin or developer merge duplicate Accounts, and what permissions are required?",
+      "answer": "Lightning에서는 View Duplicates, Classic에서는 Accounts 탭의 Merge Accounts를 사용한다. 최대 세 Account 중 기준 레코드와 보존할 필드값을 선택한다. UI에서는 조회에 Account Read, 병합에 Account Delete와 관련 객체 Edit가 필요하며, 관리자·Account 소유자·소유자보다 상위 역할 중 하나여야 한다. Apex에서는 `merge` 또는 `Database.merge`로 기준 Account에 최대 두 중복 Account를 병합한다. 중복 레코드는 삭제되고 관련 레코드는 기준 Account에 다시 연결된다. 중복 쪽 필드값을 보존하려면 기준 Account에 먼저 복사하고, `Database.merge(..., false)` 사용 시 결과별 오류를 확인한다. UI 권한 요건과 Apex 실행 컨텍스트의 접근 검사는 각각 확인한다."
     },
     {
       "query_id": "q03",
@@ -134,7 +137,7 @@
     },
     {
       "query_id": "q08",
-      "query_sha256": "014d44ecf6e9aedd3a1b0e3ad1176741a00fa9d9262367ddde337e1e5290fd4c",
+      "query_sha256": "c7aa9a21d0bdda09f28d0b72358f81fbc84a9ef784b39783293f31acb89ac811",
       "rationale": "Approved template personalization and the Journey Builder send activity answer the requested sending workflow. General OAuth and event receipts do not.",
       "core_labels": [
         {
@@ -145,18 +148,20 @@
           "doc_id": "mc_journeys_and_automations_p0322_035",
           "text_sha256": "f29bc68acecd234de731896a9bc9bc006397ea8dcff2f9fbbba3a30579cf80c7"
         }
-      ]
+      ],
+      "query": "How can I use approved WhatsApp template messages in a Marketing Cloud customer journey?"
     },
     {
       "query_id": "q09",
-      "query_sha256": "a578d90968691bf30a4e58b3996897ddc8c8482a507170ebb514b5869f569569",
+      "query_sha256": "47c466504e2ee2c0fa5057ad74a90f38a8157658bac34f9cd7784409334e92b1",
       "rationale": "The Apex DML unsupported-object list directly answers whether Profile can be updated in Apex. Generic metadata deployment is a different question.",
       "core_labels": [
         {
           "doc_id": "salesforce_apex_developer_guide_p0169_008",
           "text_sha256": "ed89e4a84eaac86d80988665444cfe7dcaaa9149e7cd76afe889337010f5660d"
         }
-      ]
+      ],
+      "query": "Can the Profile object be updated using standard Apex DML operations?"
     },
     {
       "query_id": "q10",
@@ -183,14 +188,17 @@
     },
     {
       "query_id": "q11",
-      "query_sha256": "c3ceaf78743f182fca3767d41ab2cdd8bfaf20533e077bab1840c5943a4f088c",
-      "rationale": "The capacity calculation using articles, retained versions and translations directly answers estimation; monitoring instructions alone do not.",
+      "query_sha256": "df55e1c7099f6aaa7bc6579891fda4e4b59eedfd1e881502ace796dd3743378d",
+      "rationale": "버전과 번역을 합산하는 계산 근거를 유지한다. Storage Usage는 계산 이후 실제 사용량을 확인하는 보조 자료다.",
       "core_labels": [
         {
           "doc_id": "lightning_knowledge_guide_p0011_007",
           "text_sha256": "d0fd9088fc5fa4493e16d81287101962f5b76b0c3ac220503ad8955e1520b062"
         }
-      ]
+      ],
+      "query": "How should an admin calculate the total number of Salesforce Knowledge article versions when multiple versions and language translations are retained?",
+      "heading": "Knowledge의 보존 버전과 번역을 합산하려면?",
+      "answer": "기사마다 보존한 초안·게시·보관 버전을 세고, 각 버전의 언어별 항목 수를 합산한다. 기사별 보존 버전 수와 버전별 언어 수가 같으면 기사 수 × 보존 버전 수 × 버전당 언어 수로 계산한다. 가이드 예시에서는 100,000 × 5 × 5 = 2,500,000이다. 실제 사용량은 별도로 Storage Usage의 Knowledge Versions에서 확인한다."
     },
     {
       "query_id": "q12",
@@ -221,25 +229,33 @@
     },
     {
       "query_id": "q13",
-      "query_sha256": "f05664d1bb3ce21b42736d34d5ad20d16195d25bc88c571299a7affbba91d82a",
-      "rationale": "Marketing Cloud Connect synchronized source setup explains bringing CRM objects into DEs and their messaging restriction. Generic SQL setup and synchronization relationship administration are supporting.",
+      "query_sha256": "6327dc175a6790a581271a9689cf79f3248a049c3a527a01ca498de1b033a3cf",
+      "rationale": "Contact Builder의 동기화 설정과 생성되는 DE를 핵심으로 유지한다. _008의 Poll Schedule 선택과 저장 단계도 직접 답하므로 핵심에 추가한다. 후속 SQL과 메시징 설정은 이번 질문 범위 밖이다.",
       "core_labels": [
         {
           "doc_id": "engagement_audience_builder_and_contact_builder_5_30_2026_p0139_007",
           "text_sha256": "35ef0845e2e23816f86ee68fd459afd7357cd5f82cfab5e2f243e9f625da3cec"
+        },
+        {
+          "doc_id": "engagement_audience_builder_and_contact_builder_5_30_2026_p0139_008",
+          "text_sha256": "c9b9ba82f202ba42a9c7dab5dcf965066f6a66faf16a51956a0127c4ce099174"
         }
-      ]
+      ],
+      "query": "How can I automatically synchronise selected Salesforce CRM objects and fields into Marketing Cloud data extensions on a regular schedule?",
+      "heading": "Salesforce CRM 객체와 필드를 Marketing Cloud로 주기적으로 동기화하려면?",
+      "answer": "Marketing Cloud Connect로 CRM을 연결한다. Contact Builder의 Data Sources → Synchronized에서 연결된 소스를 선택하고 Set Up Object로 동기화할 객체와 필드를 고른다. 필요한 경우 레코드 필터를 지정한 뒤 Poll Schedule에서 주기를 설정하고 저장한다. 선택한 필드가 열로 들어간 Synchronized Data Extension이 생성되고 이후 설정한 주기에 따라 갱신된다."
     },
     {
       "query_id": "q14",
-      "query_sha256": "225e02854afbf40c31f27d963b208781bfa6aadf0c2c1dbf8fac24fb67905754",
+      "query_sha256": "2eb8982d7d2d6d6e051f1fe78fe1ac5a75b503c2537299a291cb011263d0a91b",
       "rationale": "The filtered data extension creation procedure directly implements a new DE with a field predicate. Refresh-only guidance and generic SQL Query setup are supporting.",
       "core_labels": [
         {
           "doc_id": "mc_email_p0129_011",
           "text_sha256": "bde44ef05f84055afc3eb5ab805566483267db3d30fd60c9d78ce7a99a9452d1"
         }
-      ]
+      ],
+      "query": "How can I create a new Data Extension containing only customers whose Country equals UK without writing SQL in Marketing Cloud?"
     },
     {
       "query_id": "q15",
@@ -270,22 +286,16 @@
     },
     {
       "query_id": "q16",
-      "query_sha256": "95a41f01bca30689fea7098d63a449286b53100f9f2ecf870dbad090a8160423",
-      "rationale": "Engagement Split configuration and the explicit no-open AND no-click SQL are direct identification methods. Catalog introductions and unrelated mobile activities are not core.",
+      "query_sha256": "2ee8af967b15d6463f168d62af92667388a659c43819c21c2bd746b730a03c27",
+      "rationale": "여정 안에서 대기와 Engagement Split을 구성하는 근거를 유지한다. Automation Studio SQL과 별도 DE를 만드는 문서는 보조 근거로 이동한다.",
       "core_labels": [
         {
           "doc_id": "mc_journeys_and_automations_p0351_041",
           "text_sha256": "2419aff01710a642f03f200390eb2872382ef3db0c7c524f4bdb1c8376d06463"
-        },
-        {
-          "doc_id": "mc_journeys_and_automations_p0103_003",
-          "text_sha256": "3bba3fabf0347df657ace44dbaec582b210372710523a6cfe8222f4e6e3a581b"
-        },
-        {
-          "doc_id": "mc_journeys_and_automations_p0102_admin_sql_nonengagement_001",
-          "text_sha256": "8f12a81cebfb49b9c90aae60d4ca3ef7ba809015587e4a683d6611eda7df7704"
         }
-      ]
+      ],
+      "query": "Within an existing Journey Builder journey, how can I identify customers who neither opened nor clicked a voucher email and route them to a follow-up mobile message?",
+      "answer": "기존 여정에서 쿠폰 이메일의 추적을 켜고 이메일 뒤에 최소 1시간 Wait를 둔다. 해당 이메일을 기준으로 Engagement Split에서 open을 검사하고, No 경로에서 click을 확인하는 두 번째 분기를 구성한다. 두 번째 No 경로를 후속 모바일 메시지 활동에 연결한다. 두 분기를 잇는 방식은 개별 지표를 지원하는 문서에 기초한 구성이고, 이미지 차단 등으로 실제 오픈이 추적되지 않을 수 있다."
     },
     {
       "query_id": "q17",
@@ -304,7 +314,7 @@
     },
     {
       "query_id": "q18",
-      "query_sha256": "60397567999d1e28403f74e80c8981acdaeb64579b21f3f29724f9ff48223d3a",
+      "query_sha256": "356a20703e7e119c9dec1c8efcf1270205df373315f40896abeeac94d756c402",
       "rationale": "The import-tool comparison and Data Loader capabilities directly establish volume, update and export suitability. Import permissions are a separate setup concern.",
       "core_labels": [
         {
@@ -315,12 +325,13 @@
           "doc_id": "setup_p0439_013",
           "text_sha256": "0a5fa1c4397c5ae9f35511c3e388ea7b01c9b3912911de48f1d8f5337c9362c9"
         }
-      ]
+      ],
+      "query": "Which Salesforce data import tool should an admin use for high-volume data migration when both updates to existing records and data export are required?"
     },
     {
       "query_id": "q19",
-      "query_sha256": "97584baa016ae3ad2f0f80916441f4a38f2bf52928887cde80973b9ae8ea34d9",
-      "rationale": "The question explicitly asks investigation AND redesign: bulk SOQL/DML patterns, Flow bulk behavior, trace setup and limit-related debug events are direct core evidence. Generic order-of-execution and numeric tables without the batch-failure link are supporting.",
+      "query_sha256": "f420b522652d4ccee1f3b9f6f7ef7229349f974092be25e2d72480a8a5b9974b",
+      "rationale": "Apex 트리거의 실행 로그, 한도 확인, bulk SOQL/DML 문서를 핵심으로 유지한다. 별도 Flow의 bulkification 문서는 보조 근거로 이동한다.",
       "core_labels": [
         {
           "doc_id": "salesforce_apex_developer_guide_p0290_017",
@@ -335,10 +346,6 @@
           "text_sha256": "35e5aade15853519ab82134973d81e4edf7183916d55f9c40e4ab1450a41febd"
         },
         {
-          "doc_id": "extend_click_automate_p0068_admin_flow_bulk_001",
-          "text_sha256": "5e92271e5f8d15b4eaa7d0d096bac2da1e2fcdd6fa5e4c51fe97c580964e487f"
-        },
-        {
           "doc_id": "sf_html_464fa8a2f5d3c3df_46f73113c5_001",
           "text_sha256": "69d14db0c13218a2ce1625b248c082dddedc8fc703d397eb301fb7aeb45e846f"
         },
@@ -350,7 +357,10 @@
           "doc_id": "sf_html_464fa8a2f5d3c3df_fffc69cbd1_002",
           "text_sha256": "f3998cdab3cea10d9027044f3079aed9afab770d45721d5e738938b4ea10599f"
         }
-      ]
+      ],
+      "query": "A Case automation implemented using an Apex trigger works for a few records but fails with governor limit errors during bulk updates. How should I investigate and redesign the trigger to handle large batches safely?",
+      "heading": "대량 Case 업데이트 중 governor limit에 걸리는 Apex 트리거를 어떻게 개선하는가?",
+      "answer": "실행 사용자에 Trace Flag를 설정하고 대량 Case 업데이트를 재현한다. Debug Logs에서 FATAL_ERROR, LIMIT_USAGE_FOR_NS와 반복되는 SOQL/DML을 확인해 어떤 한도에 도달했는지 찾는다. Trigger.new 전체를 처리하고 Set/Map으로 ID를 모아 SOQL을 루프 밖에서 실행한다. 변경 레코드를 리스트에 모아 DML도 루프 밖에서 묶어 수행하고, 여러 Case를 한 트랜잭션에서 업데이트하는 테스트로 재검증한다."
     },
     {
       "query_id": "q20",

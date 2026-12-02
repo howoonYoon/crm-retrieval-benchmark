@@ -1,8 +1,14 @@
 from __future__ import annotations
 
 import json
+import logging
+import os
+from hashlib import sha256
 from pathlib import Path
 from typing import Any
+
+from redis import Redis
+from redis.exceptions import RedisError
 
 try:
     from .retrievers import BM25Retriever, DenseRetriever, HybridRRFRetriever
@@ -15,6 +21,8 @@ DEFAULT_DOCUMENTS = ROOT / "data" / "processed" / "documents.jsonl"
 DEFAULT_DENSE_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 DEFAULT_EMBEDDING_CACHE = ROOT / "data" / "processed" / "embedding_cache"
 ALLOWED_STRATEGIES = {"bm25", "dense", "hybrid_rrf"}
+SEARCH_CACHE_TTL_SECONDS = 900
+LOGGER = logging.getLogger(__name__)
 
 
 class DocumentSearchService:
@@ -25,6 +33,7 @@ class DocumentSearchService:
         documents_path: Path = DEFAULT_DOCUMENTS,
         dense_model: str = DEFAULT_DENSE_MODEL,
         embedding_cache_dir: Path | None = DEFAULT_EMBEDDING_CACHE,
+        result_cache: Redis | None = None,
     ) -> None:
         self.documents_path = Path(documents_path)
         self.dense_model = dense_model
@@ -36,6 +45,10 @@ class DocumentSearchService:
             document["doc_id"]: document for document in self.documents
         }
         self._retrievers: dict[str, Any] = {}
+        self.result_cache = result_cache
+        if result_cache is not None:
+            corpus = json.dumps(self.documents, sort_keys=True, ensure_ascii=False)
+            self.corpus_digest = sha256(corpus.encode()).hexdigest()
 
     @staticmethod
     def _load_documents(path: Path) -> list[dict[str, Any]]:
@@ -48,10 +61,6 @@ class DocumentSearchService:
         return documents
 
     def _get_retriever(self, strategy: str):
-        if strategy not in ALLOWED_STRATEGIES:
-            allowed = ", ".join(sorted(ALLOWED_STRATEGIES))
-            raise ValueError(f"Unsupported strategy '{strategy}'. Choose one of: {allowed}")
-
         if strategy in self._retrievers:
             return self._retrievers[strategy]
 
@@ -82,6 +91,25 @@ class DocumentSearchService:
             raise ValueError("query must not be empty")
         if not 1 <= top_k <= 10:
             raise ValueError("top_k must be between 1 and 10")
+        if strategy not in ALLOWED_STRATEGIES:
+            allowed = ", ".join(sorted(ALLOWED_STRATEGIES))
+            raise ValueError(f"Unsupported strategy '{strategy}'. Choose one of: {allowed}")
+
+        cache_key = None
+        if self.result_cache is not None:
+            identity = json.dumps([self.corpus_digest, self.dense_model, strategy, top_k, query])
+            cache_key = f"crm:search:v1:{sha256(identity.encode()).hexdigest()}"
+            try:
+                cached = self.result_cache.get(cache_key)
+                if cached is not None:
+                    response = json.loads(cached)
+                    if isinstance(response, dict) and response.get("status") == "ok":
+                        LOGGER.info("Redis document cache hit cache=hit strategy=%s", strategy)
+                        return response
+            except (RedisError, ValueError):
+                LOGGER.warning("Redis document cache read failed")
+            else:
+                LOGGER.info("Redis document cache miss cache=miss strategy=%s", strategy)
 
         retriever = self._get_retriever(strategy)
         ranked_results = retriever.search(query, top_k=top_k)
@@ -109,7 +137,7 @@ class DocumentSearchService:
                 }
             )
 
-        return {
+        response = {
             "schema_version": "1.0",
             "status": "ok",
             "query": query,
@@ -119,6 +147,12 @@ class DocumentSearchService:
             "error_code": None,
             "retryable": False,
         }
+        if cache_key is not None:
+            try:
+                self.result_cache.set(cache_key, json.dumps(response), ex=SEARCH_CACHE_TTL_SECONDS)
+            except RedisError:
+                LOGGER.warning("Redis document cache write failed")
+        return response
 
 
 _default_service: DocumentSearchService | None = None
@@ -133,5 +167,7 @@ def search_documents(
 
     global _default_service
     if _default_service is None:
-        _default_service = DocumentSearchService()
+        redis_url = os.getenv("REDIS_URL")
+        cache = Redis.from_url(redis_url, socket_connect_timeout=1, socket_timeout=1) if redis_url else None
+        _default_service = DocumentSearchService(result_cache=cache)
     return _default_service.search_documents(query, top_k=top_k, strategy=strategy)

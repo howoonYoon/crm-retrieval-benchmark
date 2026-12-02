@@ -1,0 +1,3 @@
+case_id,category,status,duration_ms,tool_selection_pass,missing_tools,unexpected_tools,answer_verdict
+Q10,troubleshooting,completed,5588.3,False,get_case_metadata|get_error_logs,,not_scored
+Q12,troubleshooting,completed,3438.0,False,get_error_logs,,not_scored

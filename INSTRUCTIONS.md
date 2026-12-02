@@ -25,9 +25,9 @@ powershell -ExecutionPolicy Bypass -File scripts/run.ps1
 Both commands write:
 
 ```text
-results/metrics.csv
-results/per_query_results.csv
-results/metrics_plot.png
+evaluation/retrieval/results/metrics.csv
+evaluation/retrieval/results/per_query_results.csv
+evaluation/retrieval/results/metrics_plot.png
 ```
 
 ## Rebuild Corpus

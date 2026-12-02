@@ -145,10 +145,10 @@ async def run_smoke_test() -> dict[str, Any]:
                 "search_documents",
                 {"query": "Case", "strategy": "unsupported"},
             ),
-            "case_id_not_allowlisted": await confirm_invalid_args(
+            "case_id_invalid": await confirm_invalid_args(
                 client,
                 "get_case_record",
-                {"case_id": "500000000000999AAA"},
+                {"case_id": "invalid"},
             ),
             "apex_log_id_invalid": await confirm_invalid_args(
                 client, "get_apex_log_body", {"log_id": "invalid"}
@@ -159,6 +159,10 @@ async def run_smoke_test() -> dict[str, Any]:
         }
         if not all(invalid_args.values()):
             raise RuntimeError(f"Invalid arguments were accepted: {invalid_args}")
+
+        missing_case = await client.call_tool("get_case_record", {"case_id": "500000000000999AAA"})
+        if missing_case.structured_content != {"status": "error", "error_code": "case_not_found"}:
+            raise RuntimeError("A missing Case did not return the expected error code.")
 
         return {
             "status": "ok",
