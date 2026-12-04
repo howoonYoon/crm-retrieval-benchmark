@@ -1,0 +1,70 @@
+{
+  "same_questions_verified": 20,
+  "benchmark_cache_enabled": false,
+  "baseline": {
+    "tool_selection_passes": 19,
+    "answer_passes": 14,
+    "task_successes": 14,
+    "log_lookup_timeouts": [
+      "Q13",
+      "Q14",
+      "Q15",
+      "Q16"
+    ]
+  },
+  "optimized": {
+    "tool_selection_passes": 18,
+    "answer_passes": 17,
+    "task_successes": 17,
+    "log_lookup_timeouts": []
+  },
+  "key_cases": [
+    {
+      "case_id": "Q13",
+      "before_turn_ms": 63922.4,
+      "after_turn_ms": 17371.5,
+      "after_log_lookup_ms": 8069.7,
+      "after_log_status": "success",
+      "scanned_logs": 83,
+      "partial": false
+    },
+    {
+      "case_id": "Q14",
+      "before_turn_ms": 64650.1,
+      "after_turn_ms": 18179.7,
+      "after_log_lookup_ms": 7213.4,
+      "after_log_status": "success",
+      "scanned_logs": 65,
+      "partial": false
+    },
+    {
+      "case_id": "Q15",
+      "before_turn_ms": 76115.2,
+      "after_turn_ms": 17038.3,
+      "after_log_lookup_ms": 7956.3,
+      "after_log_status": "success",
+      "scanned_logs": 65,
+      "partial": false
+    },
+    {
+      "case_id": "Q16",
+      "before_turn_ms": 64302.2,
+      "after_turn_ms": 11670.0,
+      "after_log_lookup_ms": 7567.7,
+      "after_log_status": "empty",
+      "scanned_logs": 83,
+      "partial": false
+    }
+  ],
+  "cache_experiment_warm_median_ms": 2457.8,
+  "notes": [
+    "Task success requires both tool selection and answer to pass.",
+    "Baseline tool time is not recorded except for the 60-second timeout threshold. Turn time includes model calls and any other tools.",
+    "Baseline includes the Q15 and Q18 reruns. The live log population can change between runs."
+  ],
+  "later_q18_question_rerun": {
+    "tool_selection": "pass",
+    "answer": "pass",
+    "task_successes_current_dataset": 18
+  }
+}

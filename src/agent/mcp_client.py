@@ -36,6 +36,7 @@ class MCPClient:
                 for name in (
                     "CRM_DATA_SOURCE", "REDIS_URL", "SALESFORCE_DOMAIN",
                     "SALESFORCE_CLIENT_ID", "SALESFORCE_CLIENT_SECRET",
+                    "SALESFORCE_LOG_CACHE",
                 )
                 if name in os.environ
             },

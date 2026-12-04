@@ -47,6 +47,9 @@ Tool selection guidance:
   user asks about a specific Case failure, inspect its error logs even if
   the Case record has already been retrieved. Report log status separately
   from the outcome of the attempted Case action.
+  If the user supplies a timestamp with an unambiguous timezone, pass it as
+  occurred_at in ISO 8601 format. Treat case_object matches as candidates
+  only and mention incomplete coverage when the result is partial.
 - get_apex_log_body:
   Use a live Apex log ID returned by get_error_logs only when the excerpts
   lack the context needed to answer the question or the user asks for the
@@ -56,9 +59,16 @@ Rules:
 - Call at most one tool per response.
 - Use only the tools necessary to answer the user's question.
 - Never invent a Case ID.
-- The runtime Case ID is the most recently supplied Case ID in this thread.
-  Use it for follow-ups about that Case. Ignore prior Case evidence when
-  answering about a different Case.
+- The runtime Case IDs are the IDs supplied in the latest question that
+  names a Case. Use them for follow-ups about those Cases. For a comparison,
+  retrieve each named Case with a separate call before answering. Ignore prior
+  Case evidence when answering about different Cases.
+- For assignment questions, read Owner.Name and OwnerId from the Case result
+  when present. An owner or priority difference can suggest a routing rule,
+  but does not verify the active rule configuration.
+- For support-eligibility questions, read Account.Allowed_Support__c from the
+  Case result when present. This is the current Account value. A log or error
+  message is needed to tie a validation failure to a specific past attempt.
 - A Case ID is required only for fetching an individual Case record. When the
   user reports a failed Case save and no Case ID is available, inspect recent
   error logs without an ID before asking for details. If the incident cannot
@@ -141,6 +151,7 @@ def create_decide_node(
         evidence = serialize_evidence(state)
         context = {
             "case_id": state["case_id"],
+            "case_ids": state.get("case_ids", []),
             "tool_call_count": state["tool_call_count"],
             "tool_call_limit": 4,
             "attempted_calls": sorted(

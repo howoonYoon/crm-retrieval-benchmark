@@ -26,6 +26,10 @@ class EvaluationMCPClient(MCPClient):
 
     timeout_case_id: str | None = None
 
+    def __init__(self) -> None:
+        super().__init__()
+        self.log_lookup_timings: list[dict] = []
+
     async def call_tool(self, name: str, arguments: dict[str, Any]) -> Any:
         if (
             self.timeout_case_id is not None
@@ -33,7 +37,23 @@ class EvaluationMCPClient(MCPClient):
             and arguments.get("case_id") == self.timeout_case_id
         ):
             raise TimeoutError("Evaluation-injected Salesforce lookup timeout.")
-        return await super().call_tool(name, arguments)
+        if name != "get_error_logs":
+            return await super().call_tool(name, arguments)
+        started = perf_counter()
+        coverage = {}
+        try:
+            result = await super().call_tool(name, arguments)
+            data = result.structured_content
+            if isinstance(data, dict):
+                coverage = {key: data[key] for key in (
+                    "scanned_logs", "failed_logs", "uninspected_logs", "partial"
+                ) if key in data}
+            return result
+        finally:
+            self.log_lookup_timings.append({
+                "duration_ms": round((perf_counter() - started) * 1000, 1),
+                **coverage,
+            })
 
 
 def load_inputs() -> tuple[list[dict], dict]:
@@ -53,6 +73,11 @@ def load_inputs() -> tuple[list[dict], dict]:
         seen.add(case_id)
         if not isinstance(case["question"], str) or not case["question"].strip():
             raise ValueError(f"{case_id} must have a question.")
+        follow_ups = case.get("follow_up_questions", [])
+        if not isinstance(follow_ups, list) or any(
+            not isinstance(question, str) or not question.strip() for question in follow_ups
+        ):
+            raise ValueError(f"{case_id} follow-up questions must be non-empty strings.")
         fixture_ids = [case.get("fixture_id"), *case.get("related_fixture_ids", [])]
         if any(ref is not None and ref not in fixtures["fixtures"] for ref in fixture_ids):
             raise ValueError(f"{case_id} references an unknown fixture.")
@@ -72,16 +97,32 @@ def recorded_calls(messages: list) -> list[dict]:
             requested.clear()
             calls.clear()
         elif isinstance(message, AIMessage):
-            requested.update({call["id"]: call["name"] for call in message.tool_calls})
+            requested.update({call["id"]: call for call in message.tool_calls})
         elif isinstance(message, ToolMessage):
             payload = json.loads(message.text)
             data = payload.get("data")
+            call = requested.get(message.tool_call_id, {})
+            name = call.get("name", "unknown")
             calls.append({
-                "tool": requested.get(message.tool_call_id, "unknown"),
+                "tool": name,
                 "status": payload["status"],
                 "error_code": data.get("error_code") if isinstance(data, dict) else None,
+                **({"case_id": call.get("args", {}).get("case_id")} if name == "get_case_record" else {}),
             })
     return calls
+
+
+def recorded_turn(result: dict) -> dict:
+    return {
+        "answer": result["messages"][-1].text,
+        "tool_calls": recorded_calls(result["messages"]),
+        "evidence": [
+            {"source_ref": item.source_ref, "summary": item.summary}
+            if hasattr(item, "source_ref")
+            else {"source_ref": item["source_ref"], "summary": item["summary"]}
+            for item in result["evidence"]
+        ],
+    }
 
 
 async def case_snapshot(client: EvaluationMCPClient, case_id: str) -> dict | None:
@@ -118,23 +159,25 @@ async def evaluate_case(graph, client: EvaluationMCPClient, case: dict, fixtures
             raw["before_snapshot_error"] = type(exc).__name__
 
     started = perf_counter()
+    client.log_lookup_timings.clear()
     client.timeout_case_id = fixture["case_id"] if setup["mode"] == "fault_injection" else None
     try:
         ask = create_conversation(graph)
-        result = await ask(case["question"])
-        raw["answer"] = result["messages"][-1].text
-        raw["tool_calls"] = recorded_calls(result["messages"])
-        raw["evidence"] = [
-            {"source_ref": item.source_ref, "summary": item.summary}
-            if hasattr(item, "source_ref")
-            else {"source_ref": item["source_ref"], "summary": item["summary"]}
-            for item in result["evidence"]
-        ]
+        raw.update(recorded_turn(await ask(case["question"])))
+        if case.get("follow_up_questions"):
+            raw["follow_up_turns"] = []
+            for question in case["follow_up_questions"]:
+                follow_up_started = perf_counter()
+                turn = recorded_turn(await ask(question))
+                raw["follow_up_turns"].append({
+                    "question": question, "duration_ms": round((perf_counter() - follow_up_started) * 1000, 1), **turn,
+                })
     except Exception as exc:
         raw.update(status="error", error_type=type(exc).__name__)
     finally:
         client.timeout_case_id = None
         raw["duration_ms"] = round((perf_counter() - started) * 1000, 1)
+        raw["log_lookup_timings"] = list(client.log_lookup_timings)
 
     if check_state:
         try:
@@ -151,14 +194,22 @@ def score_tools(case: dict, raw: dict) -> dict:
     allowed = required | set(case["expected_tools"]["optional"])
     missing = sorted(required - observed)
     unexpected = sorted((observed - allowed) | (observed & set(case["must_not_call"])))
+    evidence = case.get("expected_evidence", {})
+    required_record_ids = set(evidence.get("case_ids", [])) if evidence.get("required_record_lookups") else set()
+    retrieved_record_ids = {
+        call.get("case_id") for call in raw["tool_calls"]
+        if call["tool"] == "get_case_record" and call["status"] == "success"
+    }
+    missing_records = sorted(required_record_ids - retrieved_record_ids)
     return {
         "case_id": case["id"],
         "category": case["category"],
         "status": raw["status"],
         "duration_ms": raw["duration_ms"],
-        "tool_selection_pass": not missing and not unexpected if raw["status"] == "completed" else None,
+        "tool_selection_pass": not (missing or unexpected or missing_records) if raw["status"] == "completed" else None,
         "missing_tools": "|".join(missing),
         "unexpected_tools": "|".join(unexpected),
+        "missing_case_lookups": len(missing_records),
         "answer_verdict": "not_scored",
     }
 

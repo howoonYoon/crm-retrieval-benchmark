@@ -1,0 +1,20 @@
+{
+  "status": "completed",
+  "cases_requested": 1,
+  "cases_run": 1,
+  "completed": 1,
+  "errors": 0,
+  "tool_selection_passes": 1,
+  "answer_scoring": "manual_review",
+  "live_preconditions": "not_independently_verified",
+  "dataset_status": "current",
+  "latest_rerun_cases": [
+    "Q18"
+  ],
+  "tool_selection_pass_rate": 1.0,
+  "answer_passes": 1,
+  "answer_failures": 0,
+  "answer_decided": 1,
+  "answer_pass_rate_among_decided": 1.0,
+  "both_tool_and_answer_passes": 1
+}

@@ -30,7 +30,7 @@ class FakeSalesforceClient:
             ],
         }
 
-    async def get_error_logs(self, case_id=None):
+    async def get_error_logs(self, case_id=None, occurred_at=None):
         return {
             "scope": "case" if case_id else "recent",
             "case_id": case_id,

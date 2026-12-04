@@ -75,7 +75,7 @@ def report_crm_errors(tool):
             code = "case_not_found"
         except SalesforceAuthenticationError:
             code = "salesforce_authentication_failed"
-        except httpx.TimeoutException:
+        except (TimeoutError, httpx.TimeoutException):
             code = "salesforce_timeout"
         return {"status": "error", "error_code": code}
 
@@ -126,12 +126,12 @@ async def get_case_metadata() -> dict[str, Any]:
 
 @mcp.tool()
 @report_crm_errors
-async def get_error_logs(case_id: CaseId | None = None) -> dict[str, Any]:
-    """Retrieve Case-related or recent errors with context for failed validation rules."""
+async def get_error_logs(case_id: CaseId | None = None, occurred_at: str | None = None) -> dict[str, Any]:
+    """Retrieve errors and validation context. An ISO 8601 occurred_at with timezone prioritizes nearby logs."""
     if not use_live_salesforce():
         return load_error_logs(case_id)
 
-    diagnostics = await get_salesforce_client().get_error_logs(case_id)
+    diagnostics = await get_salesforce_client().get_error_logs(case_id, occurred_at)
     logs = diagnostics.get("matching_logs", [])
     return {
         "schema_version": "1.0",
@@ -143,6 +143,9 @@ async def get_error_logs(case_id: CaseId | None = None) -> dict[str, Any]:
         "count": len(logs),
         "logs": logs,
         "scanned_logs": diagnostics.get("scanned_logs", 0),
+        "failed_logs": diagnostics.get("failed_logs", 0),
+        "uninspected_logs": diagnostics.get("uninspected_logs", 0),
+        "partial": diagnostics.get("partial", False),
         "note": diagnostics.get("note"),
     }
 

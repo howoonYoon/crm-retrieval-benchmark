@@ -1,16 +1,43 @@
-# Salesforce CRM Operations Retrieval Benchmark
+# Salesforce Admin Assistant and Retrieval Benchmark
 
-Comparison of retrieval configurations (BM25 vs Dense vs Hybrid vs Reranker) on public Salesforce Service Cloud, Sales Cloud, Marketing Cloud, and Developer documentation.
+A read-only assistant for Salesforce administrators. It searches official Salesforce
+documentation and uses Case records, metadata, and debug logs to investigate
+configuration and automation issues. The project also benchmarks BM25, dense
+retrieval, hybrid retrieval, and reranking on a labelled documentation query set.
 
-# Why I Picked This Assignment
+[Run with Docker](#run-the-full-stack-with-docker-compose) ·
+[Architecture](#architecture) · [Evaluation and performance](#results-and-evaluation)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["Streamlit chat"] -->|"POST /chat and session_id"| API["FastAPI"]
+    API --> Agent["LangGraph read-only agent"]
+    CLI["Local CLI"] --> Agent
+    API -->|"Conversation checkpoints"| Redis["Redis 8"]
+    Agent --> LLM["OpenAI"]
+    Agent --> MCP["MCP server over stdio"]
+    MCP --> Docs["Salesforce documentation retrieval"]
+    MCP --> CRM["Mock fixtures or Salesforce REST and Tooling APIs"]
+    Docs -->|"Search result cache"| Redis
+    MCP -.->|"Optional Apex log body cache"| Redis
+    Agent -.->|"Optional redacted traces"| Smith["LangSmith"]
+```
+
+Streamlit sends the `session_id` with follow-up questions. The Docker backend
+uses Redis to restore the same conversation after a restart. The agent uses
+read-only MCP tools and renders citations from retrieved evidence.
+
+## Why I Picked This Assignment
 
 This project was inspired by my previous experience developing and operating Salesforce-based CRM systems. In practice, quickly finding the right information from large Salesforce documentation was important for both feature development and troubleshooting.
 
 Users do not always search with official terminology; they often describe symptoms or business problems in natural language. This project therefore explores how query rewriting, hybrid retrieval, and reranking can improve CRM documentation search.
 
-# Decisions I Made
+## Decisions I Made
 
-## 1. Targeting a CRM Admin Agent
+### 1. Targeting a CRM Admin Agent
 
 Every query is evaluated from the perspective of a CRM administrator/developer assisting users. The original requester can be a sales, service or marketing user; this is preserved in `requester_role`.
 
@@ -18,7 +45,7 @@ Answers cover configuration, permissions, data models, automation, integration a
 
 Each query labels only passages that directly explain the core solution, implementation step or stated symptom. Admin/developer context remains available as `supplementary_doc_ids` but receives no evaluation credit. See [the reviewed answers](docs/query_answers.md).
 
-## 2. Varying Query Difficulty
+### 2. Varying Query Difficulty
 
 Some queries directly include official Salesforce terminology such as Email-to-Case or Governor Limits.
 
@@ -26,7 +53,7 @@ For harder queries, I described business scenarios and symptoms instead of namin
 
 This approach allows the evaluation to measure not only keyword matching performance but also the ability to retrieve relevant documentation from natural language descriptions.
 
-## 3. Using PDF and Official HTML Documentation
+### 3. Using PDF and Official HTML Documentation
 
 I initially considered collecting Salesforce documentation directly from the web.
 
@@ -41,7 +68,7 @@ The current corpus contains **594 retrieval documents**: 354 chunks from 12 Sale
 
 Raw HTML caches stay local. Checked-in `html_pages.jsonl` and `html_documents.jsonl` reproduce HTML chunking offline. `src/build_corpus.py` merges the PDF and HTML snapshots. See [the pipeline](docs/html_ingestion.md), [source URLs](data/raw/html_sources.json) and [acquisition report](data/processed/html_ingestion_report.json). Source/API versions can differ across PDFs and current HTML.
 
-# Retrieval Configurations
+## Retrieval Configurations
 
 The benchmark evaluates four configurations on the same documents and queries:
 
@@ -88,9 +115,15 @@ Run the commands below from the repository root.
 
 ## Run the full stack with Docker Compose
 
-Start Docker Desktop and set `OPENAI_API_KEY` and `OPENAI_MODEL` in `.env`.
-Compose passes `.env` to the backend at runtime. To use a configured Salesforce
-organization, set `CRM_DATA_SOURCE=salesforce` in `.env` along with its credentials.
+Start Docker Desktop. Create a local `.env` in the repository root and fill in
+your OpenAI API key and an available model name. Mock mode uses sample Salesforce
+records and still sends model requests to OpenAI.
+
+```dotenv
+OPENAI_API_KEY=your_openai_api_key
+OPENAI_MODEL=your_openai_model
+CRM_DATA_SOURCE=mock
+```
 
 ```cmd
 docker compose up -d --build
@@ -101,15 +134,24 @@ docker compose ps
 - FastAPI docs run at `http://127.0.0.1:18000/docs`.
 - Redis is available on `127.0.0.1:16379` for local development. The containers use the Compose service names to connect.
 
+Try asking **“What is the current status and priority of Case 500000000000001AAA?”**
+To query a Salesforce Playground instead, set `CRM_DATA_SOURCE=salesforce` and
+set `SALESFORCE_DOMAIN`, `SALESFORCE_CLIENT_ID`, and
+`SALESFORCE_CLIENT_SECRET` in `.env`. Keep API keys and client secrets in
+local environment variables. The evaluation fixtures may contain Playground
+record IDs and sample values.
+
 Set `FRONTEND_PORT`, `BACKEND_PORT`, or `REDIS_PORT` in `.env` to override the host ports.
 Use `docker compose logs -f backend frontend` to see service logs. Use `docker compose stop`
 to stop the stack and retain Redis data.
 
 ## Run the troubleshooting agent locally
 
-Set `OPENAI_API_KEY` and `OPENAI_MODEL` in `.env`. From the repository root in PowerShell, run:
+Install the dependencies and set `OPENAI_API_KEY` and `OPENAI_MODEL` in `.env`.
+From the repository root in PowerShell, run:
 
 ```powershell
+python -m pip install -r requirements.txt
 $env:PYTHONPATH = "src"
 $env:CRM_DATA_SOURCE = "mock"
 python -m agent.runner
@@ -148,7 +190,14 @@ python -m uvicorn backend.api:app
 
 The MCP server caches document search results for 15 minutes by corpus, model,
 query, search strategy, and result count. Repeating a search logs `Redis document
-cache hit`. Salesforce record and log lookups bypass this cache.
+cache hit`. Salesforce debug-log scans fetch the newest 100 log headers
+and read up to five bodies concurrently. They return available matches and
+scan coverage before the agent's tool timeout. Supplying a timestamp with a
+timezone prioritizes the nearest log headers.
+
+Set `SALESFORCE_LOG_CACHE=true` with `REDIS_URL` to cache debug-log
+bodies up to 1 MB for two minutes. Each search still fetches the live log
+list. When Redis is unavailable, the scan reads the bodies from Salesforce.
 
 FastAPI stores LangGraph checkpoints in Redis. Restart FastAPI and send a follow-up
 using the same `session_id` to verify that the conversation resumes. The Compose
@@ -223,7 +272,7 @@ also verifies the strategy allowlist and Case ID format, the `top_k` range of
 timeout. The MCP server reserves stdout for protocol messages and writes its
 startup log to stderr.
 
-# Metrics
+## Metrics
 
 - Core document recall@5: retrieved core-labelled passages / all core-labelled passages per query.
 - Core MRR@5: reciprocal rank of the first core-labelled passage in the returned top 5.
@@ -233,13 +282,70 @@ The current [query set](docs/query_set.md) has 20 questions and 58 core labels a
 
 Core steps and direct alternatives can produce multiple labels. In the revised set, q19 and q20 each have six, giving a mean theoretical recall@5 ceiling of 0.983333. Label selection is independent of retrieval rank.
 
-# Results and Evaluation
+## Results and Evaluation
 
-## Revised Questions — 2026-12-01
+### Agent and reliability
+
+The latest 20-scenario evaluation achieved **90% task success (18/20)** and
+**95% tool selection accuracy (19/20)**. Task success requires both a correct
+tool selection and a passing answer review. The latest aggregate includes a
+Q18 rerun after its wording changed. [Scenario scores](evaluation/agent/results/log_lookup_optimization/final/scored_results.csv) ·
+[Evaluation summary](evaluation/agent/results/log_lookup_optimization/final/summary.json)
+
+In the same-question comparison before that Q18 change, bounded parallel
+Apex log reads and HTTP connection reuse reduced tool timeouts from **4 to 0**.
+The Q15 log lookup completed in **8.0 seconds** after previously reaching
+the **60-second** tool timeout. In a separate Q15 cache trial, a warm Redis
+cache reduced the lookup from **8.0 to 2.5 seconds** and Salesforce log-body
+requests from **65 to 0**. [Log lookup comparison](evaluation/agent/results/log_lookup_optimization/final/comparison.json) ·
+[Cache measurements](evaluation/agent/results/log_lookup_optimization/final/cache_comparison.json)
+
+Guardrail tests cover unsupported writes, prompt injection, insufficient
+evidence, and tool failures. A Docker integration test with Redis 8 verified
+that two Case conversations stayed isolated across a backend restart.
+[Guardrail results](evaluation/agent/results/guardrail_results.json) ·
+[Redis integration results](evaluation/performance/results/redis_session_isolation.json)
+
+### Locust load test
+
+Locust sent new-session Case lookups to `POST /chat` with Mock Salesforce, live
+OpenAI, and Redis checkpointing. Each concurrency level ran for 30 seconds.
+These are short-run measurements.
+
+| Concurrent users | Requests/s | P50 | P95 | Failed requests |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.25 | 3.0 s | 3.7 s | 0 |
+| 5 | 1.29 | 2.8 s | 3.4 s | 0 |
+| 10 | 2.55 | 2.9 s | 3.5 s | 0 |
+| 20 | 4.44 | 2.9 s | 4.1 s | 0 |
+| 30 | 6.57 | 2.9 s | 5.3 s | 0 |
+| 50 | 10.42 | 3.3 s | 5.4 s | 0 |
+
+The 50-user stage completed 333 requests. No stage recorded an HTTP 429.
+At 20 users, LangSmith showed a median of **2.72 seconds** in model calls and
+**9 milliseconds** in MCP execution for the baseline trace sample. Removing
+redundant Redis work for new sessions produced mixed P95 results across the
+tested loads. [Baseline and retest](evaluation/performance/results/comparison.json) ·
+[30- and 50-user results](evaluation/performance/results/extended/comparison.json) ·
+[Reproduction instructions](evaluation/README.md#chat-load-test)
+
+### Retrieval benchmark on the revised questions
+
+| Configuration | Core Recall@5 | Core MRR@5 | P95 |
+| --- | ---: | ---: | ---: |
+| BM25 | 0.487 | 0.539 | 12.3 ms |
+| Dense | 0.594 | 0.604 | 138.9 ms |
+| Hybrid RRF | **0.657** | **0.679** | 31.8 ms |
+| Hybrid with reranking | 0.565 | 0.600 | 258.8 ms |
 
 See the [aggregate metrics](evaluation/retrieval/results/metrics.csv), [per-query results](evaluation/retrieval/results/per_query_results.csv), and [metrics plot](evaluation/retrieval/results/metrics_plot.png). The revised questions and labels change the evaluation input, so differences from the archived run cannot establish a retrieval improvement.
 
-## Archived Core-only Labels — 2026-10-23
+The retrieval experiments also cover [candidate pool size](evaluation/retrieval/results/candidate_pool_tuning/metrics.csv),
+[heading-based chunking](evaluation/retrieval/results/heading_chunking/metrics.csv),
+[query rewriting](evaluation/retrieval/results/query_rewriting/metrics.csv), and
+[query decomposition](evaluation/retrieval/results/query_decomposition/metrics.csv).
+
+### Archived Core-only Labels — 2026-10-23
 
 Rescored archived top-5 retrieval results. Corpus and query strings are identical; original measured latency is reused, not measured again.
 
@@ -256,7 +362,7 @@ The saved rankings were identical in all 80 config-query rows under the original
 
 With MRR prioritized, `dense` is the preferred configuration under this policy. This is a descriptive result on 20 questions, not a statistical significance claim or generated-answer evaluation.
 
-## Category Analysis
+### Archived Category Analysis
 
 Mean core document recall@5:
 
@@ -267,7 +373,7 @@ Mean core document recall@5:
 | `paraphrased_feature_discovery` | 0.125 | 0.458 | 0.458 | 0.458 |
 | `symptom_based_troubleshooting` | 0.103 | 0.056 | 0.225 | 0.159 |
 
-## Hard Queries
+### Archived Hard Queries
 
 | config | hard core recall@5 | hard core MRR@5 | complete misses |
 | --- | ---: | ---: | --- |
@@ -280,7 +386,7 @@ Some questions need multiple core passages and retain scope limitations. In part
 
 
 
-# Reproduce
+## Reproduce
 
 Install dependencies:
 

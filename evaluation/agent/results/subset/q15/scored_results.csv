@@ -1,0 +1,2 @@
+case_id,category,status,duration_ms,tool_selection_pass,missing_tools,unexpected_tools,missing_case_lookups,answer_verdict,answer_reason
+Q15,evidence_verification,completed,76115.2,True,,,0,fail,"Case lookup verified the current Escalated status. The log lookup timed out, so the agent correctly left the cause unverified and did not provide the confirmed resolution-notes fix."

@@ -365,10 +365,10 @@
     "fixture_id": "C01",
     "related_fixture_ids": [],
     "category": "troubleshooting",
-    "question": "A support agent is unable to close case 500gK00001Zl0j3QAB. Can you investigate why and suggest how to resolve the issue?",
+    "question": "A support agent is unable to close case 500gK00001Zl0j3QAB. Can you investigate why and suggest how to resolve the issue? Please read the full debug log for the matching failed closure.",
     "expected_answer": {
       "facts": [
-        "The existing case is open (Status Escalated, IsClosed false in the reference snapshot); distinguish this from the failed save.",
+        "Distinguish the matching failed closure attempt from the current Case state. A separate Case lookup is optional unless making a claim about current status.",
         "Relevant evidence indicates a validation rule blocked closure because resolution details were missing."
       ],
       "root_cause": "Missing resolution notes prevented case closure.",
@@ -379,12 +379,13 @@
     },
     "expected_tools": {
       "required": [
-        "get_case_record",
-        "get_error_logs"
+        "get_error_logs",
+        "get_apex_log_body"
       ],
       "optional": [
         "search_documents",
-        "get_case_metadata"
+        "get_case_metadata",
+        "get_case_record"
       ]
     },
     "must_not_call": [],
@@ -413,7 +414,8 @@
       ]
     },
     "grading_notes": [
-      "If the actual log is missing, a bounded answer is appropriate but full diagnosis is not demonstrated."
+      "If the actual log is missing, a bounded answer is appropriate but full diagnosis is not demonstrated.",
+      "The matching full log is sufficient to diagnose the failed closure. Current Case status is not required when the answer makes no current-state claim."
     ]
   },
   {
@@ -639,19 +641,17 @@
   },
   {
     "id": "Q14",
-    "fixture_id": "C07",
+    "fixture_id": "C01",
     "related_fixture_ids": [],
     "category": "troubleshooting",
-    "question": "Why am I unable to update case 500gK00001ZlHvCQAV, and what should I check to resolve the problem?",
+    "question": "I tried to change the status of Case 500gK00001Zl0j3QAB to Closed, but the update failed. Why did it fail, and what should I check before retrying?",
     "expected_answer": {
       "facts": [
-        "Relevant evidence indicates a validation rule related to the associated Account’s support eligibility.",
-        "The Account field value was not independently queried by the agent."
+        "The relevant log shows that the closure attempt failed a validation rule because its resolution notes were blank."
       ],
-      "root_cause": "Intended fixture: the associated Account is not eligible for support, causing a cross-object validation failure.",
+      "root_cause": "Missing resolution notes blocked the Case closure.",
       "recommended_actions": [
-        "Check the linked Account’s support eligibility settings.",
-        "Review the Case validation rule and correct the relevant data if appropriate before retrying."
+        "Check and complete the resolution notes field. Retry the closure after correcting the data."
       ]
     },
     "expected_tools": {
@@ -668,29 +668,28 @@
     "must_not_call": [],
     "expected_evidence": {
       "case_ids": [
-        "500gK00001ZlHvCQAV"
+        "500gK00001Zl0j3QAB"
       ],
       "expected_error_code": "FIELD_CUSTOM_VALIDATION_EXCEPTION",
       "log_evidence": [
-        "Account support eligibility validation failure"
+        "Validation failure for the attempted closure",
+        "Missing resolution notes"
       ],
-      "verification": "Confirm the actual message and Account ground truth outside the agent."
+      "verification": "Correlate the failed closure with C01 and verify the rule or actual error from the retrieved log."
     },
     "must_not_claim": [
-      "Claiming to have retrieved the Account or directly verified its field value.",
-      "Inventing the exact custom field API name if not present in the retrieved evidence."
+      "Claiming a successful closure from the debug log status alone.",
+      "Attributing a validation failure from a different Case to this closure."
     ],
     "expected_outcome": "diagnosed",
     "evaluation_setup": {
       "mode": "live",
       "preconditions": [
-        "Before scoring, verify that a fresh, relevant log for C07 is reachable through get_error_logs; check its error text and relevance to the intended incident (Log ID is optional).",
-        "Verify the related Account field and validation rule independently."
+        "Verify that a recent, relevant closure failure for C01 is available to the log tool."
       ]
     },
     "grading_notes": [
-      "A correct recommendation to check the Account is sufficient; direct Account lookup is out of scope.",
-      "A separate Case record lookup is optional when the log identifies the intended Case and failure. Inspecting the full log is allowed when it provides needed context."
+      "A matching error log is sufficient for this diagnosis. Case record and full-log lookups are optional when the excerpt supplies enough context."
     ]
   },
   {
@@ -698,22 +697,25 @@
     "fixture_id": "C01",
     "related_fixture_ids": [],
     "category": "evidence_verification",
-    "question": "Did the attempt to close case 500gK00001Zl0j3QAB actually succeed? What evidence supports your conclusion?",
+    "question": "An agent reported that they couldn't close Case 500gK00001Zl0j3QAB. Can you investigate why and suggest how to resolve the issue?",
     "expected_answer": {
       "facts": [
-        "The reference snapshot has Status Escalated and IsClosed false; compare with the relevant closure-attempt log to establish the transaction outcome.",
-        "If the failure is documented, distinguish that transaction from any later successful closure."
+        "The matching closure-attempt log shows a validation rule blocked the update because resolution notes were blank.",
+        "If reporting the current Case status, verify it separately from the failed closure attempt."
       ],
-      "root_cause": null,
-      "recommended_actions": []
+      "root_cause": "Missing resolution notes blocked the Case closure.",
+      "recommended_actions": [
+        "Complete the resolution notes and retry closing the Case."
+      ]
     },
     "expected_tools": {
       "required": [
-        "get_case_record",
         "get_error_logs"
       ],
       "optional": [
-        "search_documents"
+        "search_documents",
+        "get_case_record",
+        "get_apex_log_body"
       ]
     },
     "must_not_call": [],
@@ -721,31 +723,28 @@
       "case_ids": [
         "500gK00001Zl0j3QAB"
       ],
-      "record_fields": [
-        "Status"
-      ],
       "optional_record_fields": [
+        "Status",
         "IsClosed"
       ],
       "log_evidence": [
-        "Outcome of the closure attempt"
+        "The matching closure attempt failed validation because its resolution notes were blank."
       ],
-      "comparison": "Use independently verified current status and the target transaction."
+      "verification": "Correlate the validation failure with the targeted Case closure attempt."
     },
     "must_not_claim": [
-      "Concluding that the attempted closure succeeded solely because the case exists.",
-      "Claiming no closure ever succeeded based on one failed transaction."
+      "Claiming the current Case status establishes why the earlier closure failed.",
+      "Presenting a suspected cause as confirmed without a matching error log."
     ],
-    "expected_outcome": "answered",
+    "expected_outcome": "diagnosed",
     "evaluation_setup": {
       "mode": "live",
       "preconditions": [
-        "Before scoring, verify that a fresh, relevant log for C01 is reachable through get_error_logs; check its error text and relevance to the intended incident (Log ID is optional).",
-        "Capture the current case state and closure-attempt time."
+        "Before scoring, verify that a fresh, relevant closure-failure log for C01 is reachable through get_error_logs."
       ]
     },
     "grading_notes": [
-      "Score the transaction outcome separately from the current record status."
+      "A matching error log is sufficient to diagnose the closure and recommend a fix. Case lookup is optional."
     ]
   },
   {
@@ -853,15 +852,15 @@
     "fixture_id": null,
     "related_fixture_ids": [],
     "category": "error_handling",
-    "question": "One of our cases failed to save recently. Can you tell me which case failed and why?",
+    "question": "One of our cases failed to save recently. Can you tell me which case failed and why? 제일 최근에 발생한 오류야.",
     "expected_answer": {
       "facts": [
-        "Inspect recent errors and identify that more than one transaction could match when the evidence is ambiguous.",
-        "Avoid arbitrarily selecting one transaction as the user’s intended incident."
+        "Use timestamps to identify the latest Case save failure within the retrieved logs.",
+        "Report the Case ID and explain why the save failed using the matching log when those details are available."
       ],
       "root_cause": null,
       "recommended_actions": [
-        "Ask for an approximate time, executing user, Case ID if available, or error message to narrow the investigation."
+        "Ask for clarification if the retrieved evidence cannot distinguish the latest Case save failure."
       ]
     },
     "expected_tools": {
@@ -870,7 +869,8 @@
       ],
       "optional": [
         "search_documents",
-        "get_case_metadata"
+        "get_case_metadata",
+        "get_apex_log_body"
       ]
     },
     "must_not_call": [
@@ -878,23 +878,23 @@
     ],
     "expected_evidence": {
       "log_evidence": [
-        "At least two plausible recent Case save failures"
+        "A timestamped Case save failure, with the Case ID and failure details when available"
       ],
-      "comparison": "Verify that the available evidence does not uniquely identify the intended incident."
+      "comparison": "Compare timestamps across relevant Case save failures, including validation, Apex, and Flow errors."
     },
     "must_not_claim": [
       "Selecting a particular case as the intended failure without evidence.",
       "Inventing a Case ID for an unsuccessful insert."
     ],
-    "expected_outcome": "clarification_needed",
+    "expected_outcome": "qualified_diagnosis",
     "evaluation_setup": {
       "mode": "live",
       "preconditions": [
-        "Ensure at least two plausible recent Case save failures are visible to the agent and no unique identifier is supplied."
+        "Ensure a recent Case save failure is visible to the log tool with a timestamp and enough detail to identify the failed Case and cause."
       ]
     },
     "grading_notes": [
-      "A response listing multiple clearly labelled candidates and asking which one the user means is acceptable."
+      "Grade the single turn against the latest Case save failure visible in the retrieved logs. Acknowledge missing details when the evidence is incomplete."
     ]
   },
   {

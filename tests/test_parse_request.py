@@ -17,6 +17,29 @@ def make_state(question: str) -> dict:
 
 
 class ParseRequestTests(unittest.TestCase):
+    def test_restores_evidence_from_legacy_redis_checkpoint(self):
+        case_id = "500000000000001AAA"
+        state = make_state("What is its status?")
+        state["case_id"] = case_id
+        evidence = {
+            "evidence_type": "case",
+            "source_ref": case_id,
+            "summary": "Case is New",
+            "data": {"Id": case_id, "Status": "New"},
+        }
+        state["evidence"] = [
+            {"lc": 2, "type": "constructor", "id": ["agent", "state", "Evidence"], "kwargs": evidence}
+        ]
+        self.assertEqual(parse_request(state)["evidence"], [evidence])
+
+    def test_comparison_keeps_both_named_cases_for_a_follow_up(self):
+        first, second = "500000000000001AAA", "500000000000002AAA"
+        state = make_state(f"Compare {first} and {second} ({first} again).")
+        state.update(parse_request(state))
+        self.assertEqual(state["case_ids"], [first, second])
+        state["messages"] = [HumanMessage(content="What differs?")]
+        self.assertEqual(parse_request(state)["case_ids"], [first, second])
+
     def test_extracts_salesforce_case_id(self):
         case_id = "500000000000001AAA"
         self.assertEqual(

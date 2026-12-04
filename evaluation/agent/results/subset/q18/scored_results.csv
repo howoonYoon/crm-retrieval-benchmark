@@ -1,0 +1,2 @@
+case_id,category,status,duration_ms,tool_selection_pass,missing_tools,unexpected_tools,missing_case_lookups,answer_verdict,answer_reason
+Q18,error_handling,completed,20853.9,True,,,0,pass,"In a single turn, retrieves recent logs, identifies and cites the latest relevant Flow failure in the returned evidence, and correctly reports that a blank Owner ID blocked the Case update."

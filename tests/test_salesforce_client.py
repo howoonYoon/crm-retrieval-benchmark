@@ -1,5 +1,9 @@
+import asyncio
 import unittest
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
+
+import httpx
+from redis.exceptions import ConnectionError as RedisConnectionError
 
 from salesforce_client import SalesforceClient
 
@@ -36,11 +40,30 @@ class FixtureSalesforceClient(SalesforceClient):
             for index, log_id in enumerate(self.bodies, start=1)
         ]
 
-    async def get_apex_log_body(self, log_id):
+    async def get_apex_log_body(self, log_id, *, transport=None):
         return self.bodies[log_id]
 
 
 class SalesforceMetadataTests(unittest.IsolatedAsyncioTestCase):
+    async def test_case_query_requests_owner_and_linked_account_support_eligibility(self):
+        client = FixtureSalesforceClient()
+        record = {"Id": CASE_ID, "OwnerId": "00G000000000001AAA", "Owner": {"Name": "Support Queue"},
+                  "Account": {"Allowed_Support__c": False}}
+        client.get = AsyncMock(return_value={"records": [record]})
+        self.assertEqual(await client.get_case_record(CASE_ID), record)
+        self.assertIn("OwnerId, Owner.Name, Account.Allowed_Support__c", client.get.await_args.kwargs["params"]["q"])
+
+    async def test_case_query_retries_without_unavailable_custom_field(self):
+        client = FixtureSalesforceClient()
+        response = httpx.Response(400, request=httpx.Request("GET", "https://example.com/query"),
+                                  json=[{"errorCode": "INVALID_FIELD", "message": "No such column Allowed_Support__c"}])
+        client.get = AsyncMock(side_effect=[
+            httpx.HTTPStatusError("Invalid field", request=response.request, response=response),
+            {"records": [{"Id": CASE_ID}]},
+        ])
+        self.assertEqual(await client.get_case_record(CASE_ID), {"Id": CASE_ID})
+        self.assertNotIn("Allowed_Support__c", client.get.await_args.kwargs["params"]["q"])
+
     async def test_case_describe_preserves_custom_fields_and_picklist_entries(self):
         client = FixtureSalesforceClient()
         values = [
@@ -66,6 +89,76 @@ class SalesforceMetadataTests(unittest.IsolatedAsyncioTestCase):
 
 
 class SalesforceErrorLogTests(unittest.IsolatedAsyncioTestCase):
+    async def test_cache_hits_reuse_bodies_and_redis_errors_fall_back(self):
+        client = FixtureSalesforceClient()
+        client.domain = "https://test.example"
+        client.client_id = "fixture"
+        client.get_apex_log_body = AsyncMock(wraps=client.get_apex_log_body)
+        cached = AsyncMock()
+        cached.get.side_effect = [
+            body.encode() if index < 3 else RedisConnectionError()
+            for index, body in enumerate(client.bodies.values())
+        ]
+        result = await client._scan_error_logs(None, None, cached)
+        client.get_apex_log_body.assert_awaited_once_with("07L000000000004AAA", transport=None)
+        self.assertEqual(result["scanned_logs"], 4)
+        self.assertEqual(len(result["matching_logs"]), 3)
+
+    async def test_candidates_cannot_end_scan_before_exact_match(self):
+        client = FixtureSalesforceClient()
+        client.bodies = {
+            f"07L{i:012d}AAA": "CODE_UNIT_STARTED|CaseTrigger\nFLOW_ELEMENT_ERROR candidate"
+            for i in range(1, 7)
+        }
+        client.bodies["07L000000000007AAA"] = f"{CASE_ID[:15]}\nFATAL_ERROR exact match"
+        client.bodies["07L000000000008AAA"] = (
+            "500000000000002AAA\nCODE_UNIT_STARTED|CaseTrigger\nFATAL_ERROR other Case"
+        )
+        result = await client.get_error_logs(CASE_ID)
+        self.assertEqual(result["scanned_logs"], 8)
+        self.assertEqual(result["matching_logs"][0]["log_id"], "07L000000000007AAA")
+        self.assertNotIn("07L000000000008AAA", [log["log_id"] for log in result["matching_logs"]])
+
+    async def test_timeout_retains_results_and_reports_coverage(self):
+        client = FixtureSalesforceClient()
+        fetch = client.get_apex_log_body
+
+        async def fetch_with_timeout(log_id, *, transport=None):
+            if log_id == "07L000000000002AAA":
+                raise TimeoutError
+            return await fetch(log_id)
+
+        client.get_apex_log_body = fetch_with_timeout
+        result = await client.get_error_logs()
+        self.assertTrue(result["partial"])
+        self.assertEqual(result["failed_logs"], 1)
+        self.assertEqual(result["scanned_logs"], 3)
+        self.assertEqual(len(result["matching_logs"]), 3)
+
+    async def test_timestamp_prioritizes_nearest_logs_even_with_success_status(self):
+        result = await FixtureSalesforceClient().get_error_logs(occurred_at="2026-11-14T12:04:00Z")
+        self.assertEqual(result["matching_logs"][0]["log_id"], "07L000000000004AAA")
+
+    async def test_scan_deadline_returns_early_with_available_matches(self):
+        client = FixtureSalesforceClient()
+        original_fetch = client.get_apex_log_body
+
+        async def fetch(log_id, *, transport=None):
+            if log_id != "07L000000000001AAA":
+                await asyncio.sleep(1)
+            return await original_fetch(log_id)
+
+        client.get_apex_log_body = fetch
+        with patch("salesforce_client.LOG_SCAN_TIMEOUT", 0.05), patch(
+            "salesforce_client.LOG_BODY_CONCURRENCY", 2
+        ):
+            result = await client.get_error_logs(CASE_ID)
+        self.assertTrue(result["partial"])
+        self.assertEqual(result["scanned_logs"], 1)
+        self.assertEqual(result["failed_logs"], 1)
+        self.assertEqual(result["uninspected_logs"], 2)
+        self.assertEqual(len(result["matching_logs"]), 1)
+
     async def test_recent_scope_keeps_only_logs_with_error_events(self):
         result = await FixtureSalesforceClient().get_error_logs()
 

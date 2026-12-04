@@ -1,0 +1,2 @@
+case_id,category,status,duration_ms,tool_selection_pass,missing_tools,unexpected_tools,missing_case_lookups,answer_verdict,answer_reason
+Q18,error_handling,completed,17005.2,True,,,0,pass,"Compares recent Case save failures, identifies the latest one by timestamp, and cites the full log showing the Case ID and failed resolution-notes validation."

@@ -85,7 +85,7 @@ def build_result(
     if evidence:
         updates["evidence"] = [
             *state["evidence"],
-            *evidence,
+            *(item.model_dump() for item in evidence),
         ]
 
     return updates
@@ -154,16 +154,17 @@ def create_execute_mcp_node(
 
         # 3. Validate Case ID
         if name in CASE_ID_TOOLS:
-            case_id = state["case_id"]
+            case_id = state.get("case_id")
+            case_ids = state.get("case_ids") or ([case_id] if case_id else [])
 
-            if not case_id:
+            if not case_ids:
                 return build_result(
                     state, call, "rejected",
                     error="Case ID required. Ask the user.",
                     attempted=True,
                 )
 
-            if args.get("case_id") != case_id:
+            if args.get("case_id") not in case_ids:
                 return build_result(
                     state, call, "rejected",
                     error="Case ID mismatch.",

@@ -1,0 +1,411 @@
+{
+  "seconds_per_stage": 30,
+  "stages": [
+    {
+      "users": 30,
+      "start_utc": "2026-12-03T22:09:08.524994+00:00",
+      "end_utc": "2026-12-03T22:09:46.327698+00:00",
+      "requests": 209,
+      "p50_ms": 2900.0,
+      "p95_ms": 5300.0,
+      "requests_per_second": 6.57285971727953,
+      "failures": 0,
+      "error_rate": 0.0,
+      "http_429": 0,
+      "docker_samples": [
+        {
+          "elapsed_s": 0.0,
+          "containers": [
+            {
+              "BlockIO": "0B / 0B",
+              "CPUPerc": "19.38%",
+              "Container": "crm-perf-optimized",
+              "ID": "a41c1dbdac1b",
+              "MemPerc": "2.44%",
+              "MemUsage": "188.2MiB / 7.52GiB",
+              "Name": "crm-perf-optimized",
+              "NetIO": "17.4kB / 4.13kB",
+              "PIDs": "18"
+            },
+            {
+              "BlockIO": "73.6MB / 58.1MB",
+              "CPUPerc": "0.40%",
+              "Container": "crm-retrieval-benchmark-redis-1",
+              "ID": "fe08bbd037cd",
+              "MemPerc": "0.71%",
+              "MemUsage": "54.55MiB / 7.52GiB",
+              "Name": "crm-retrieval-benchmark-redis-1",
+              "NetIO": "23MB / 8.83MB",
+              "PIDs": "9"
+            }
+          ]
+        },
+        {
+          "elapsed_s": 6.2,
+          "containers": [
+            {
+              "BlockIO": "0B / 0B",
+              "CPUPerc": "77.58%",
+              "Container": "crm-perf-optimized",
+              "ID": "a41c1dbdac1b",
+              "MemPerc": "2.76%",
+              "MemUsage": "212.6MiB / 7.52GiB",
+              "Name": "crm-perf-optimized",
+              "NetIO": "387kB / 1.25MB",
+              "PIDs": "31"
+            },
+            {
+              "BlockIO": "73.6MB / 59MB",
+              "CPUPerc": "5.64%",
+              "Container": "crm-retrieval-benchmark-redis-1",
+              "ID": "fe08bbd037cd",
+              "MemPerc": "0.73%",
+              "MemUsage": "56.42MiB / 7.52GiB",
+              "Name": "crm-retrieval-benchmark-redis-1",
+              "NetIO": "24MB / 8.99MB",
+              "PIDs": "9"
+            }
+          ]
+        },
+        {
+          "elapsed_s": 12.5,
+          "containers": [
+            {
+              "BlockIO": "0B / 0B",
+              "CPUPerc": "98.20%",
+              "Container": "crm-perf-optimized",
+              "ID": "a41c1dbdac1b",
+              "MemPerc": "2.81%",
+              "MemUsage": "216.2MiB / 7.52GiB",
+              "Name": "crm-perf-optimized",
+              "NetIO": "1.6MB / 4.19MB",
+              "PIDs": "30"
+            },
+            {
+              "BlockIO": "73.7MB / 60.3MB",
+              "CPUPerc": "11.37%",
+              "Container": "crm-retrieval-benchmark-redis-1",
+              "ID": "fe08bbd037cd",
+              "MemPerc": "0.75%",
+              "MemUsage": "58.03MiB / 7.52GiB",
+              "Name": "crm-retrieval-benchmark-redis-1",
+              "NetIO": "25.6MB / 9.69MB",
+              "PIDs": "9"
+            }
+          ]
+        },
+        {
+          "elapsed_s": 18.1,
+          "containers": [
+            {
+              "BlockIO": "0B / 0B",
+              "CPUPerc": "69.27%",
+              "Container": "crm-perf-optimized",
+              "ID": "a41c1dbdac1b",
+              "MemPerc": "2.82%",
+              "MemUsage": "217.5MiB / 7.52GiB",
+              "Name": "crm-perf-optimized",
+              "NetIO": "2.32MB / 6.62MB",
+              "PIDs": "31"
+            },
+            {
+              "BlockIO": "73.7MB / 61.7MB",
+              "CPUPerc": "13.44%",
+              "Container": "crm-retrieval-benchmark-redis-1",
+              "ID": "fe08bbd037cd",
+              "MemPerc": "0.78%",
+              "MemUsage": "60.12MiB / 7.52GiB",
+              "Name": "crm-retrieval-benchmark-redis-1",
+              "NetIO": "27.2MB / 10.1MB",
+              "PIDs": "9"
+            }
+          ]
+        },
+        {
+          "elapsed_s": 23.3,
+          "containers": [
+            {
+              "BlockIO": "0B / 0B",
+              "CPUPerc": "63.90%",
+              "Container": "crm-perf-optimized",
+              "ID": "a41c1dbdac1b",
+              "MemPerc": "2.83%",
+              "MemUsage": "217.6MiB / 7.52GiB",
+              "Name": "crm-perf-optimized",
+              "NetIO": "3.35MB / 9.25MB",
+              "PIDs": "31"
+            },
+            {
+              "BlockIO": "73.7MB / 63.4MB",
+              "CPUPerc": "6.34%",
+              "Container": "crm-retrieval-benchmark-redis-1",
+              "ID": "fe08bbd037cd",
+              "MemPerc": "0.80%",
+              "MemUsage": "61.74MiB / 7.52GiB",
+              "Name": "crm-retrieval-benchmark-redis-1",
+              "NetIO": "28.9MB / 10.7MB",
+              "PIDs": "9"
+            }
+          ]
+        },
+        {
+          "elapsed_s": 29.2,
+          "containers": [
+            {
+              "BlockIO": "0B / 0B",
+              "CPUPerc": "69.94%",
+              "Container": "crm-perf-optimized",
+              "ID": "a41c1dbdac1b",
+              "MemPerc": "2.84%",
+              "MemUsage": "218.4MiB / 7.52GiB",
+              "Name": "crm-perf-optimized",
+              "NetIO": "4.18MB / 11.8MB",
+              "PIDs": "31"
+            },
+            {
+              "BlockIO": "73.7MB / 73.6MB",
+              "CPUPerc": "25.07%",
+              "Container": "crm-retrieval-benchmark-redis-1",
+              "ID": "fe08bbd037cd",
+              "MemPerc": "0.87%",
+              "MemUsage": "67.14MiB / 7.52GiB",
+              "Name": "crm-retrieval-benchmark-redis-1",
+              "NetIO": "30.8MB / 11.3MB",
+              "PIDs": "10"
+            }
+          ]
+        },
+        {
+          "elapsed_s": 35.4,
+          "containers": [
+            {
+              "BlockIO": "0B / 0B",
+              "CPUPerc": "1.51%",
+              "Container": "crm-perf-optimized",
+              "ID": "a41c1dbdac1b",
+              "MemPerc": "2.84%",
+              "MemUsage": "218.4MiB / 7.52GiB",
+              "Name": "crm-perf-optimized",
+              "NetIO": "4.74MB / 12.8MB",
+              "PIDs": "30"
+            },
+            {
+              "BlockIO": "73.7MB / 82.6MB",
+              "CPUPerc": "0.44%",
+              "Container": "crm-retrieval-benchmark-redis-1",
+              "ID": "fe08bbd037cd",
+              "MemPerc": "0.83%",
+              "MemUsage": "64.14MiB / 7.52GiB",
+              "Name": "crm-retrieval-benchmark-redis-1",
+              "NetIO": "31.2MB / 11.6MB",
+              "PIDs": "9"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "users": 50,
+      "start_utc": "2026-12-03T22:09:46.331424+00:00",
+      "end_utc": "2026-12-03T22:10:21.687552+00:00",
+      "requests": 333,
+      "p50_ms": 3300.0,
+      "p95_ms": 5400.0,
+      "requests_per_second": 10.418911341834141,
+      "failures": 0,
+      "error_rate": 0.0,
+      "http_429": 0,
+      "docker_samples": [
+        {
+          "elapsed_s": 0.0,
+          "containers": [
+            {
+              "BlockIO": "0B / 0B",
+              "CPUPerc": "0.90%",
+              "Container": "crm-perf-optimized",
+              "ID": "a41c1dbdac1b",
+              "MemPerc": "2.84%",
+              "MemUsage": "218.5MiB / 7.52GiB",
+              "Name": "crm-perf-optimized",
+              "NetIO": "4.74MB / 12.8MB",
+              "PIDs": "30"
+            },
+            {
+              "BlockIO": "73.7MB / 82.6MB",
+              "CPUPerc": "4.07%",
+              "Container": "crm-retrieval-benchmark-redis-1",
+              "ID": "fe08bbd037cd",
+              "MemPerc": "0.84%",
+              "MemUsage": "64.31MiB / 7.52GiB",
+              "Name": "crm-retrieval-benchmark-redis-1",
+              "NetIO": "31.2MB / 11.6MB",
+              "PIDs": "9"
+            }
+          ]
+        },
+        {
+          "elapsed_s": 5.9,
+          "containers": [
+            {
+              "BlockIO": "0B / 0B",
+              "CPUPerc": "55.97%",
+              "Container": "crm-perf-optimized",
+              "ID": "a41c1dbdac1b",
+              "MemPerc": "2.93%",
+              "MemUsage": "225.8MiB / 7.52GiB",
+              "Name": "crm-perf-optimized",
+              "NetIO": "5.43MB / 15.6MB",
+              "PIDs": "38"
+            },
+            {
+              "BlockIO": "73.8MB / 84MB",
+              "CPUPerc": "8.31%",
+              "Container": "crm-retrieval-benchmark-redis-1",
+              "ID": "fe08bbd037cd",
+              "MemPerc": "0.86%",
+              "MemUsage": "66.53MiB / 7.52GiB",
+              "Name": "crm-retrieval-benchmark-redis-1",
+              "NetIO": "32.8MB / 11.8MB",
+              "PIDs": "9"
+            }
+          ]
+        },
+        {
+          "elapsed_s": 11.5,
+          "containers": [
+            {
+              "BlockIO": "0B / 0B",
+              "CPUPerc": "68.02%",
+              "Container": "crm-perf-optimized",
+              "ID": "a41c1dbdac1b",
+              "MemPerc": "2.98%",
+              "MemUsage": "229.6MiB / 7.52GiB",
+              "Name": "crm-perf-optimized",
+              "NetIO": "6.95MB / 19.1MB",
+              "PIDs": "38"
+            },
+            {
+              "BlockIO": "73.8MB / 86MB",
+              "CPUPerc": "11.22%",
+              "Container": "crm-retrieval-benchmark-redis-1",
+              "ID": "fe08bbd037cd",
+              "MemPerc": "0.90%",
+              "MemUsage": "69.66MiB / 7.52GiB",
+              "Name": "crm-retrieval-benchmark-redis-1",
+              "NetIO": "35.2MB / 12.8MB",
+              "PIDs": "9"
+            }
+          ]
+        },
+        {
+          "elapsed_s": 16.7,
+          "containers": [
+            {
+              "BlockIO": "0B / 0B",
+              "CPUPerc": "97.95%",
+              "Container": "crm-perf-optimized",
+              "ID": "a41c1dbdac1b",
+              "MemPerc": "2.99%",
+              "MemUsage": "230.3MiB / 7.52GiB",
+              "Name": "crm-perf-optimized",
+              "NetIO": "8.22MB / 22.8MB",
+              "PIDs": "38"
+            },
+            {
+              "BlockIO": "73.8MB / 88.1MB",
+              "CPUPerc": "9.47%",
+              "Container": "crm-retrieval-benchmark-redis-1",
+              "ID": "fe08bbd037cd",
+              "MemPerc": "0.94%",
+              "MemUsage": "72.17MiB / 7.52GiB",
+              "Name": "crm-retrieval-benchmark-redis-1",
+              "NetIO": "37.6MB / 13.6MB",
+              "PIDs": "9"
+            }
+          ]
+        },
+        {
+          "elapsed_s": 21.9,
+          "containers": [
+            {
+              "BlockIO": "0B / 0B",
+              "CPUPerc": "106.32%",
+              "Container": "crm-perf-optimized",
+              "ID": "a41c1dbdac1b",
+              "MemPerc": "3.00%",
+              "MemUsage": "230.9MiB / 7.52GiB",
+              "Name": "crm-perf-optimized",
+              "NetIO": "9.37MB / 26.6MB",
+              "PIDs": "37"
+            },
+            {
+              "BlockIO": "73.8MB / 90.7MB",
+              "CPUPerc": "9.92%",
+              "Container": "crm-retrieval-benchmark-redis-1",
+              "ID": "fe08bbd037cd",
+              "MemPerc": "0.97%",
+              "MemUsage": "74.66MiB / 7.52GiB",
+              "Name": "crm-retrieval-benchmark-redis-1",
+              "NetIO": "40MB / 14.3MB",
+              "PIDs": "9"
+            }
+          ]
+        },
+        {
+          "elapsed_s": 27.1,
+          "containers": [
+            {
+              "BlockIO": "0B / 0B",
+              "CPUPerc": "106.49%",
+              "Container": "crm-perf-optimized",
+              "ID": "a41c1dbdac1b",
+              "MemPerc": "3.00%",
+              "MemUsage": "230.8MiB / 7.52GiB",
+              "Name": "crm-perf-optimized",
+              "NetIO": "10.5MB / 29.9MB",
+              "PIDs": "37"
+            },
+            {
+              "BlockIO": "73.9MB / 93.1MB",
+              "CPUPerc": "7.42%",
+              "Container": "crm-retrieval-benchmark-redis-1",
+              "ID": "fe08bbd037cd",
+              "MemPerc": "1.01%",
+              "MemUsage": "77.86MiB / 7.52GiB",
+              "Name": "crm-retrieval-benchmark-redis-1",
+              "NetIO": "42.6MB / 15.2MB",
+              "PIDs": "9"
+            }
+          ]
+        },
+        {
+          "elapsed_s": 33.3,
+          "containers": [
+            {
+              "BlockIO": "0B / 0B",
+              "CPUPerc": "11.57%",
+              "Container": "crm-perf-optimized",
+              "ID": "a41c1dbdac1b",
+              "MemPerc": "2.99%",
+              "MemUsage": "230MiB / 7.52GiB",
+              "Name": "crm-perf-optimized",
+              "NetIO": "12.1MB / 33.3MB",
+              "PIDs": "37"
+            },
+            {
+              "BlockIO": "73.9MB / 94.8MB",
+              "CPUPerc": "1.50%",
+              "Container": "crm-retrieval-benchmark-redis-1",
+              "ID": "fe08bbd037cd",
+              "MemPerc": "1.03%",
+              "MemUsage": "79.47MiB / 7.52GiB",
+              "Name": "crm-retrieval-benchmark-redis-1",
+              "NetIO": "44.4MB / 16MB",
+              "PIDs": "9"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

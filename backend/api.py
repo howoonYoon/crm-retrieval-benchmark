@@ -101,30 +101,39 @@ def chat_answer(result) -> str:
     return "\n\n".join([*notices, messages[-1].text])
 
 
+async def save_redis_turn(
+    app: FastAPI, session_id: UUID, question: str, session_key: str, checkpoint_id: str | None,
+) -> str:
+    graph = app.state.graph
+    thread = {"thread_id": session_id.hex}
+    config = {"configurable": thread, "recursion_limit": 15}
+    if checkpoint_id is not None:
+        config["configurable"] = {**thread, "checkpoint_id": checkpoint_id}
+
+    result = await run_turn(graph, question, config)
+    # Publish only completed turns so a failed request cannot replace the conversation.
+    snapshot = await graph.aget_state({"configurable": thread})
+    await app.state.redis.set(session_key, snapshot.config["configurable"]["checkpoint_id"])
+    return chat_answer(result)
+
+
 async def ask_with_redis(app: FastAPI, session_id: UUID, payload: ChatRequest) -> str:
     redis = app.state.redis
     mode = "salesforce" if os.getenv("CRM_DATA_SOURCE", "mock").casefold() == "salesforce" else "mock"
     session_key = f"crm:chat:{mode}:{session_id.hex}"
+    if payload.session_id is None:
+        # The server-generated UUID is private until the first successful response.
+        return await save_redis_turn(app, session_id, payload.question, session_key, None)
+
     lock = redis.lock(f"{session_key}:lock", timeout=RUN_TIMEOUT_SECONDS + 30, blocking_timeout=5)
     if not await lock.acquire():
         raise HTTPException(status_code=409, detail="Another request is processing for this session.")
 
     try:
         checkpoint_id = await redis.get(session_key)
-        if payload.session_id is not None and checkpoint_id is None:
+        if checkpoint_id is None:
             raise HTTPException(status_code=404, detail="Chat session not found.")
-
-        graph = app.state.graph
-        thread = {"thread_id": session_id.hex}
-        config = {"configurable": thread, "recursion_limit": 15}
-        if checkpoint_id is not None:
-            config["configurable"] = {**thread, "checkpoint_id": checkpoint_id}
-
-        result = await run_turn(graph, payload.question, config)
-        # Publish only completed turns so a failed request cannot replace the conversation.
-        snapshot = await graph.aget_state({"configurable": thread})
-        await redis.set(session_key, snapshot.config["configurable"]["checkpoint_id"])
-        return chat_answer(result)
+        return await save_redis_turn(app, session_id, payload.question, session_key, checkpoint_id)
     finally:
         await lock.release()
 

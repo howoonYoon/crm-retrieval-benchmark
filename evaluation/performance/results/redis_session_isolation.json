@@ -1,0 +1,20 @@
+{
+  "status": "pass",
+  "baseline_follow_up_http_status": 500,
+  "redis": "Redis 8 Docker container, dedicated test database",
+  "backend": "Dedicated Docker backend, live read-only Salesforce",
+  "distinct_session_ids": true,
+  "checkpoint_pointers_survive_restart": true,
+  "legacy_checkpoint_followups": [
+    true,
+    true
+  ],
+  "follow_up_before_restart": {
+    "A": true,
+    "B": true
+  },
+  "follow_up_after_restart": {
+    "A": true,
+    "B": true
+  }
+}

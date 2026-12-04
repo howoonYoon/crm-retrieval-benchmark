@@ -51,6 +51,18 @@ def make_state(message: AIMessage, **updates) -> dict:
 
 
 class ExecuteMCPTests(unittest.IsolatedAsyncioTestCase):
+    async def test_comparison_allows_second_named_case_but_rejects_unlisted_case(self):
+        second, unlisted = "500000000000002AAA", "500000000000003AAA"
+        client = FakeMCPClient(SimpleNamespace(
+            is_error=False, structured_content={"status": "ok", "record": {"Id": second}},
+        ))
+        execute = create_execute_mcp_node(client)
+        for case_id, status in ((second, "success"), (unlisted, "rejected")):
+            message = tool_call_message("get_case_record", {"case_id": case_id})
+            result = await execute(make_state(message, case_ids=[CASE_ID, second]))
+            self.assertEqual(json.loads(result["messages"][0].content)["status"], status)
+        self.assertEqual(client.calls, [("get_case_record", {"case_id": second})])
+
     async def test_successful_call_adds_evidence_and_attempt(self):
         client = FakeMCPClient(
             SimpleNamespace(
@@ -77,7 +89,7 @@ class ExecuteMCPTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(update["tool_call_count"], 1)
         self.assertEqual(len(update["evidence"]), 1)
-        self.assertEqual(update["evidence"][0].evidence_type, "case")
+        self.assertEqual(update["evidence"][0]["evidence_type"], "case")
         self.assertEqual(len(update["attempted_calls"]), 1)
         self.assertEqual(len(client.calls), 1)
 

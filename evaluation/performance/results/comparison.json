@@ -1,0 +1,220 @@
+{
+  "workload": "One-turn Mock Salesforce Case status and priority via POST /chat with live OpenAI, Redis checkpointing and LangSmith tracing",
+  "seconds_per_stage": 30,
+  "trials_per_stage": 1,
+  "optimization": "Skip the Redis lookup and distributed lock for a newly allocated private session ID; retain the lock for follow-ups.",
+  "reliability_fix": "Persist evidence as plain dictionaries and unwrap legacy Evidence values when resuming a checkpoint.",
+  "baseline_langsmith_20_users": {
+    "users": 20,
+    "traces": 46,
+    "median_turn_ms": 2802.3,
+    "median_llm_ms": 2718.8,
+    "median_mcp_ms": 8.7
+  },
+  "stages": [
+    {
+      "users": 1,
+      "baseline": {
+        "requests": 7,
+        "p50_ms": 3400.0,
+        "p95_ms": 4400.0,
+        "requests_per_second": 0.23004038899284102,
+        "failures": 0,
+        "error_rate": 0.0,
+        "http_429": 0,
+        "docker": {
+          "backend": {
+            "samples": 6,
+            "median_cpu_percent": 21.75,
+            "peak_cpu_percent": 28.55,
+            "peak_memory_mib": 203.6
+          },
+          "redis": {
+            "samples": 6,
+            "median_cpu_percent": 0.91,
+            "peak_cpu_percent": 5.68,
+            "peak_memory_mib": 26.1
+          }
+        }
+      },
+      "optimized": {
+        "requests": 7,
+        "p50_ms": 3000.0,
+        "p95_ms": 3700.0,
+        "requests_per_second": 0.24927935147984007,
+        "failures": 0,
+        "error_rate": 0.0,
+        "http_429": 0,
+        "docker": {
+          "backend": {
+            "samples": 6,
+            "median_cpu_percent": 4.7,
+            "peak_cpu_percent": 21.98,
+            "peak_memory_mib": 203.4
+          },
+          "redis": {
+            "samples": 6,
+            "median_cpu_percent": 1.58,
+            "peak_cpu_percent": 5.51,
+            "peak_memory_mib": 41.71
+          }
+        }
+      }
+    },
+    {
+      "users": 5,
+      "baseline": {
+        "requests": 37,
+        "p50_ms": 2900.0,
+        "p95_ms": 3500.0,
+        "requests_per_second": 1.212642659965935,
+        "failures": 0,
+        "error_rate": 0.0,
+        "http_429": 0,
+        "docker": {
+          "backend": {
+            "samples": 7,
+            "median_cpu_percent": 9.48,
+            "peak_cpu_percent": 24.7,
+            "peak_memory_mib": 210.4
+          },
+          "redis": {
+            "samples": 7,
+            "median_cpu_percent": 1.49,
+            "peak_cpu_percent": 4.48,
+            "peak_memory_mib": 27.77
+          }
+        }
+      },
+      "optimized": {
+        "requests": 35,
+        "p50_ms": 2800.0,
+        "p95_ms": 3400.0,
+        "requests_per_second": 1.2890384084968967,
+        "failures": 0,
+        "error_rate": 0.0,
+        "http_429": 0,
+        "docker": {
+          "backend": {
+            "samples": 6,
+            "median_cpu_percent": 12.34,
+            "peak_cpu_percent": 18.94,
+            "peak_memory_mib": 205.9
+          },
+          "redis": {
+            "samples": 6,
+            "median_cpu_percent": 1.99,
+            "peak_cpu_percent": 6.31,
+            "peak_memory_mib": 47.45
+          }
+        }
+      }
+    },
+    {
+      "users": 10,
+      "baseline": {
+        "requests": 75,
+        "p50_ms": 2900.0,
+        "p95_ms": 3500.0,
+        "requests_per_second": 2.4464132593314103,
+        "failures": 0,
+        "error_rate": 0.0,
+        "http_429": 0,
+        "docker": {
+          "backend": {
+            "samples": 7,
+            "median_cpu_percent": 17.34,
+            "peak_cpu_percent": 22.96,
+            "peak_memory_mib": 210.0
+          },
+          "redis": {
+            "samples": 7,
+            "median_cpu_percent": 1.95,
+            "peak_cpu_percent": 8.49,
+            "peak_memory_mib": 33.52
+          }
+        }
+      },
+      "optimized": {
+        "requests": 78,
+        "p50_ms": 2900.0,
+        "p95_ms": 3500.0,
+        "requests_per_second": 2.5511824389633144,
+        "failures": 0,
+        "error_rate": 0.0,
+        "http_429": 0,
+        "docker": {
+          "backend": {
+            "samples": 7,
+            "median_cpu_percent": 17.46,
+            "peak_cpu_percent": 30.07,
+            "peak_memory_mib": 210.1
+          },
+          "redis": {
+            "samples": 7,
+            "median_cpu_percent": 2.38,
+            "peak_cpu_percent": 4.16,
+            "peak_memory_mib": 46.59
+          }
+        }
+      }
+    },
+    {
+      "users": 20,
+      "baseline": {
+        "requests": 152,
+        "p50_ms": 2900.0,
+        "p95_ms": 3700.0,
+        "requests_per_second": 4.699611274911726,
+        "failures": 0,
+        "error_rate": 0.0,
+        "http_429": 0,
+        "docker": {
+          "backend": {
+            "samples": 7,
+            "median_cpu_percent": 46.36,
+            "peak_cpu_percent": 60.86,
+            "peak_memory_mib": 223.4
+          },
+          "redis": {
+            "samples": 7,
+            "median_cpu_percent": 4.68,
+            "peak_cpu_percent": 11.64,
+            "peak_memory_mib": 39.97
+          }
+        }
+      },
+      "optimized": {
+        "requests": 150,
+        "p50_ms": 2900.0,
+        "p95_ms": 4100.0,
+        "requests_per_second": 4.44081327864901,
+        "failures": 0,
+        "error_rate": 0.0,
+        "http_429": 0,
+        "docker": {
+          "backend": {
+            "samples": 7,
+            "median_cpu_percent": 24.44,
+            "peak_cpu_percent": 47.89,
+            "peak_memory_mib": 224.7
+          },
+          "redis": {
+            "samples": 7,
+            "median_cpu_percent": 5.37,
+            "peak_cpu_percent": 11.19,
+            "peak_memory_mib": 52.61
+          }
+        }
+      }
+    }
+  ],
+  "conclusion": "Model calls dominated sampled traces. The new-session Redis optimization did not produce a consistent P95 improvement; a single short run per stage does not establish statistical significance.",
+  "optimized_langsmith_20_users": {
+    "users": 20,
+    "traces": 48,
+    "median_turn_ms": 2785.1,
+    "median_llm_ms": 2705.4,
+    "median_mcp_ms": 9.6
+  }
+}

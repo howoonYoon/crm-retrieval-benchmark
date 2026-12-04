@@ -1,41 +1,36 @@
 {
   "status": "completed",
-  "dataset_status": "current",
   "cases_requested": 20,
   "cases_run": 20,
   "completed": 20,
   "errors": 0,
-  "tool_selection_passes": 18,
-  "tool_selection_pass_rate": 0.9,
+  "tool_selection_passes": 19,
   "answer_scoring": "manual_review",
   "live_preconditions": "not_independently_verified",
-  "answer_passes": 13,
-  "answer_failures": 7,
+  "dataset_status": "superseded_for_q18",
+  "revision_date": "2026-12-03",
+  "tool_selection_pass_rate": 0.95,
+  "answer_passes": 14,
+  "answer_failures": 6,
   "answer_deferred": 0,
   "answer_decided": 20,
-  "answer_pass_rate_among_decided": 0.65,
-  "both_tool_and_answer_passes": 12,
-  "revision_date": "2026-12-02",
-  "rerun_cases": [
-    "Q10",
-    "Q12"
-  ],
-  "rescored_existing_tool_calls": [
+  "answer_pass_rate_among_decided": 0.7,
+  "both_tool_and_answer_passes": 14,
+  "log_lookup_timeouts": [
     "Q13",
-    "Q14"
+    "Q14",
+    "Q15",
+    "Q16"
   ],
+  "additional_live_checks": {
+    "C07": {
+      "tool": "get_case_record",
+      "field": "Account.Allowed_Support__c",
+      "observed_value": false,
+      "verdict": "pass"
+    }
+  },
   "latest_rerun_cases": [
-    "Q10",
-    "Q12"
-  ],
-  "final_verification": {
-    "date": "2026-12-02",
-    "retrieval_runs_reused": true,
-    "agent_cases_rerun": [
-      "Q10",
-      "Q12"
-    ],
-    "Q10": "metadata_only",
-    "Q12": "recent_logs_checked_creation_failure_unconfirmed"
-  }
+    "Q15"
+  ]
 }

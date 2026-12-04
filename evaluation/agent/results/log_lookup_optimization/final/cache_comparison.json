@@ -1,0 +1,42 @@
+{
+  "scenario": "Q15 / C01",
+  "scope": "Live Salesforce and local Redis; lists fetched on every trial",
+  "log_selection_consistent": true,
+  "measurements": [
+    {
+      "mode": "disabled",
+      "duration_ms": 7986.0,
+      "salesforce_body_requests": 65,
+      "scanned_logs": 65,
+      "partial": false
+    },
+    {
+      "mode": "cold",
+      "duration_ms": 7423.1,
+      "salesforce_body_requests": 65,
+      "scanned_logs": 65,
+      "partial": false
+    },
+    {
+      "mode": "warm",
+      "duration_ms": 2457.8,
+      "salesforce_body_requests": 0,
+      "scanned_logs": 65,
+      "partial": false
+    },
+    {
+      "mode": "warm",
+      "duration_ms": 2457.6,
+      "salesforce_body_requests": 0,
+      "scanned_logs": 65,
+      "partial": false
+    },
+    {
+      "mode": "warm",
+      "duration_ms": 2489.2,
+      "salesforce_body_requests": 0,
+      "scanned_logs": 65,
+      "partial": false
+    }
+  ]
+}

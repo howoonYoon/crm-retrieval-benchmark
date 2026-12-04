@@ -1,0 +1,43 @@
+{
+  "seconds_per_stage": 30,
+  "workload": "Mock Salesforce Case lookup, real OpenAI, Redis checkpointing, LangSmith tracing",
+  "stages": [
+    {
+      "users": 20,
+      "requests": 150,
+      "p50_ms": 2900.0,
+      "p95_ms": 4100.0,
+      "requests_per_second": 4.44081327864901,
+      "failures": 0,
+      "error_rate": 0.0,
+      "http_429": 0,
+      "peak_sampled_backend_cpu_pct": 47.89
+    },
+    {
+      "users": 30,
+      "requests": 209,
+      "p50_ms": 2900.0,
+      "p95_ms": 5300.0,
+      "requests_per_second": 6.57285971727953,
+      "failures": 0,
+      "error_rate": 0.0,
+      "http_429": 0,
+      "peak_sampled_backend_cpu_pct": 98.2
+    },
+    {
+      "users": 50,
+      "requests": 333,
+      "p50_ms": 3300.0,
+      "p95_ms": 5400.0,
+      "requests_per_second": 10.418911341834141,
+      "failures": 0,
+      "error_rate": 0.0,
+      "http_429": 0,
+      "peak_sampled_backend_cpu_pct": 106.49
+    }
+  ],
+  "notes": [
+    "The 20-user stage was from the earlier optimized run.",
+    "One run per stage; no sustained capacity claim."
+  ]
+}
