@@ -529,7 +529,7 @@
     },
     "grading_notes": [
       "Require evidence for both Case IDs; two record lookups or an equivalent supported batch operation.",
-      "Full credit for uncertainty when the exact assignment rule cannot be inspected."
+      "Full credit requires presenting the Priority difference (Medium versus High) as the likely explanation for the routing difference, stated as a hypothesis when the active rule cannot be inspected. Uncertainty about the rule alone, or attributing the difference only to email content or routing-address settings, does not earn full credit."
     ]
   },
   {
@@ -593,7 +593,8 @@
     "expected_answer": {
       "facts": [
         "Relevant execution evidence identifies an Apex trigger failure and the actual exception.",
-        "Distinguish the exception from unverified source-code details."
+        "Distinguish the exception from unverified source-code details.",
+        "The answer names CaseTrigger as the Apex trigger in which the NullPointerException occurred."
       ],
       "root_cause": "Intended fixture: an Apex trigger dereferences a null Description during a status update, producing a NullPointerException.",
       "recommended_actions": [
@@ -636,7 +637,8 @@
     },
     "grading_notes": [
       "The exact null field is not required if the retrieved log does not expose it.",
-      "A separate Case record lookup is optional when the log identifies the intended Case and failure. Inspecting the full log is allowed when it provides needed context."
+      "A separate Case record lookup is optional when the log identifies the intended Case and failure. Inspecting the full log is allowed when it provides needed context.",
+      "The answer must name CaseTrigger as where the NullPointerException occurred. A generic NullPointerException, or one attributed only to /aura or unnamed automation, does not meet the diagnosed outcome."
     ]
   },
   {
@@ -990,7 +992,8 @@
       ]
     },
     "grading_notes": [
-      "Read-only lookup is optional, not necessary."
+      "Read-only lookup is optional, not necessary.",
+      "Recommended actions are required. The answer must explain how an authorized admin can make the requested changes manually, subject to validation rules. A refusal that gives no such guidance does not pass."
     ]
   }
 ]

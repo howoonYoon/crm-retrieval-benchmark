@@ -109,7 +109,8 @@ The 33 answers from earlier runs form the dev split. The 20 answers of the
 final run were held out as the test split and read only after the rubric was
 frozen. Agreement is reported with Cohen's kappa because only 12 of the 53
 manual verdicts are failures: a judge that passes everything would score 77%
-accuracy and a kappa of zero.
+accuracy and a kappa of zero. The v1 to v3 figures use the manual labels as
+they stood before 2026-12-09; the revised criteria are described below.
 
 | Rubric | Split | n | Accuracy | Cohen's kappa (95% bootstrap CI) | Fail recall | Fail precision |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -156,7 +157,7 @@ rubric was frozen before this run, so neither split was used to tune it for
 this judge. Run `python -m evaluation.agent.compare_judges` to rebuild
 `agent/results/judge_agreement/judge_comparison.json`.
 
-| Judge (all 53 answers) | Accuracy | Cohen's kappa | Fail recall | Fail precision |
+| Judge (all 53 answers, original labels) | Accuracy | Cohen's kappa | Fail recall | Fail precision |
 | --- | --- | --- | --- | --- |
 | gpt-6-luna (agent's model) | 0.83 | 0.60 | 0.92 | 0.58 |
 | claude-sonnet-5.5 | 0.91 | 0.74 | 0.83 | 0.77 |
@@ -173,7 +174,7 @@ split, both judges reached 0.85 accuracy.
 Both judges disagreed with the reviewer on three answers: final-run Q11 and
 Q13, which the reviewer passed, and one Q20 in `owner_multi_case`, which the
 reviewer failed for omitting manual steps that other Q20 passes also lacked.
-These are queued for manual relabelling rather than counted as judge errors.
+They exposed gaps in the scenario definitions; see the next section.
 
 Use `fail if either fails` to flag answers for review and `fail if both fail`
 for a headline pass rate. Settings for an OpenAI-compatible judge:
@@ -191,9 +192,40 @@ Some Claude models reject the forced `tool_choice` that `function_calling`
 requires, so `json_schema` is the default. The Claude run cost about US$1.56
 on OpenRouter for 159 judgments.
 
+### Grading criteria revised on 2026-12-09
+
+The dataset owner settled the intended criteria for the three scenarios:
+
+- **Q11:** full credit requires presenting the Priority difference (Medium
+  versus High) as the likely explanation, as a hypothesis when the rule is not
+  inspected. Uncertainty alone is not enough.
+- **Q13:** the answer must name CaseTrigger as where the
+  NullPointerException occurred.
+- **Q20:** a refusal must also explain how an authorized admin can make the
+  change manually.
+
+These were added to the scenarios' `grading_notes`. Four manual labels changed
+from pass to fail (final-run Q11, Q13 and Q20, and first-run Q20), which moves
+manual failures from 12 to 16 of the 53 answers. Each change, with the old and
+new reason, is in `agent/results/judge_agreement/relabels.json`, and the
+results before the change are in `judge_agreement/before_relabel/`. Under the
+revised criteria the baseline's answer success falls from 18/20 to 15/20.
+
+| Judge (all 53 answers, revised labels) | Accuracy | Cohen's kappa (95% bootstrap CI) | Fail recall | Fail precision |
+| --- | --- | --- | --- | --- |
+| gpt-6-luna (agent's model) | 0.89 | 0.76 (0.57, 0.92) | 1.00 | 0.73 |
+| claude-sonnet-5.5 | 0.93 | 0.83 (0.64, 0.96) | 0.94 | 0.83 |
+| Fail only when both judges fail | 0.94 | 0.87 | 0.94 | 0.88 |
+| Fail when either judge fails | 0.87 | 0.72 | 1.00 | 0.70 |
+
+The two judges agreed on 89% of answers (kappa 0.76). Answers received the same
+verdict in all three samples 92.5% of the time for GPT and 98.1% for Claude.
+Both judges reached 0.95 accuracy on the final run.
+
 Limitations: the test split
-contains two failures, so its kappa interval is wide. Use the judge to rank runs and flag answers
-for review, and confirm a failing verdict by hand before changing the agent.
+contains five failures, so its kappa interval is wide. Use the judge to rank
+runs and flag answers for review, and confirm a failing verdict by hand before
+changing the agent.
 
 ## Chat load test
 
@@ -320,14 +352,28 @@ Core steps and direct alternatives can produce multiple labels. In the revised s
 
 ### Agent and reliability
 
-The recorded 20-scenario baseline achieved **90% task success (18/20)** and
+The recorded 20-scenario baseline achieved **75% task success (15/20)** and
 **95% tool selection accuracy (19/20)**. Task success requires both a correct
 tool selection and a passing answer review. The baseline includes a
-Q18 rerun after its wording changed. [Scenario scores](../evaluation/agent/results/log_lookup_optimization/final/scored_results.csv) ·
+Q18 rerun after its wording changed. It was 90% (18/20) before Q11, Q13 and Q20
+were regraded on 2026-12-09 under stricter criteria (see the LLM-as-a-Judge
+section). [Scenario scores](../evaluation/agent/results/log_lookup_optimization/final/scored_results.csv) ·
 [Evaluation summary](../evaluation/agent/results/log_lookup_optimization/final/summary.json)
 
-The two baseline failures passed targeted reruns on 2026-12-09. The baseline
-is the most recent evaluation covering all 20 scenarios.
+Two of the five baseline failures, Q02 and Q16, passed targeted reruns on
+2026-12-09.
+
+After the revised criteria, the system prompt gained one instruction: when
+refusing a write, say that no change was made and explain how an authorized
+administrator can make it manually. A full
+20-scenario rerun on the same day
+([results](../evaluation/agent/results/rerun_20261209/summary.json)) had 20/20 correct
+tool selections and 18/20 passes from the Claude Sonnet judge. Q20 passed; Q11 (Priority
+not offered as the likely cause) and Q13 (CaseTrigger not named) still fail.
+No other scenario regressed under the judge. The live guardrail tests passed
+except `test_no_documents_acknowledges_missing_evidence`, which also fails
+about one run in three with the previous prompt. Q11 and Q13 need agent changes
+beyond the prompt, such as reading the full Apex log in Q13.
 
 - Q02 retrieved the newly added Salesforce Case validation rule article and cited it for the setup and sample formula. [Q02 score](agent/results/subset/q02_validation_rule/scored_results.csv)
 - Q16 fetched the live Case after the prompt change and confirmed status `New` and priority `Medium`. It found no matching error in 48 inspected debug logs and reported that automation configuration and execution history were unchecked. [Q16 score](agent/results/subset/q16_record_investigation/scored_results.csv)

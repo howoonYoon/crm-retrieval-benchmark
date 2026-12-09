@@ -2,124 +2,114 @@
   "judges": {
     "gpt-6-luna": {
       "n": 53,
-      "human_fails": 12,
-      "judge_fails": 19,
-      "accuracy": 0.83,
-      "cohen_kappa": 0.598,
+      "human_fails": 16,
+      "judge_fails": 22,
+      "accuracy": 0.887,
+      "cohen_kappa": 0.757,
       "cohen_kappa_95ci_bootstrap": [
-        0.361,
-        0.815
+        0.569,
+        0.92
       ],
-      "fail_recall": 0.917,
-      "fail_precision": 0.579,
+      "fail_recall": 1.0,
+      "fail_precision": 0.727,
       "confusion": {
-        "human_pass_judge_pass": 33,
-        "human_pass_judge_fail": 8,
-        "human_fail_judge_pass": 1,
-        "human_fail_judge_fail": 11
+        "human_pass_judge_pass": 31,
+        "human_pass_judge_fail": 6,
+        "human_fail_judge_pass": 0,
+        "human_fail_judge_fail": 16
       }
     },
     "anthropic/claude-sonnet-5.5": {
       "n": 53,
-      "human_fails": 12,
-      "judge_fails": 13,
-      "accuracy": 0.906,
-      "cohen_kappa": 0.738,
+      "human_fails": 16,
+      "judge_fails": 18,
+      "accuracy": 0.925,
+      "cohen_kappa": 0.827,
       "cohen_kappa_95ci_bootstrap": [
-        0.47,
-        0.941
+        0.635,
+        0.959
       ],
-      "fail_recall": 0.833,
-      "fail_precision": 0.769,
+      "fail_recall": 0.938,
+      "fail_precision": 0.833,
       "confusion": {
-        "human_pass_judge_pass": 38,
+        "human_pass_judge_pass": 34,
         "human_pass_judge_fail": 3,
-        "human_fail_judge_pass": 2,
-        "human_fail_judge_fail": 10
+        "human_fail_judge_pass": 1,
+        "human_fail_judge_fail": 15
       }
     }
   },
   "pairs": {
     "gpt-6-luna vs anthropic/claude-sonnet-5.5": {
       "n": 53,
-      "accuracy": 0.849,
-      "cohen_kappa": 0.647,
+      "accuracy": 0.887,
+      "cohen_kappa": 0.761,
       "cohen_kappa_95ci_bootstrap": [
-        0.404,
-        0.848
+        0.574,
+        0.92
       ]
     }
   },
   "combined": {
     "fail if either fails (gpt-6-luna, anthropic/claude-sonnet-5.5)": {
       "n": 53,
-      "human_fails": 12,
-      "judge_fails": 20,
-      "accuracy": 0.811,
-      "cohen_kappa": 0.564,
+      "human_fails": 16,
+      "judge_fails": 23,
+      "accuracy": 0.868,
+      "cohen_kappa": 0.721,
       "cohen_kappa_95ci_bootstrap": [
-        0.33,
-        0.787
+        0.535,
+        0.886
       ],
-      "fail_recall": 0.917,
-      "fail_precision": 0.55,
+      "fail_recall": 1.0,
+      "fail_precision": 0.696,
       "confusion": {
-        "human_pass_judge_pass": 32,
-        "human_pass_judge_fail": 9,
-        "human_fail_judge_pass": 1,
-        "human_fail_judge_fail": 11
+        "human_pass_judge_pass": 30,
+        "human_pass_judge_fail": 7,
+        "human_fail_judge_pass": 0,
+        "human_fail_judge_fail": 16
       }
     },
     "fail if both fail (gpt-6-luna, anthropic/claude-sonnet-5.5)": {
       "n": 53,
-      "human_fails": 12,
-      "judge_fails": 12,
-      "accuracy": 0.925,
-      "cohen_kappa": 0.785,
+      "human_fails": 16,
+      "judge_fails": 17,
+      "accuracy": 0.943,
+      "cohen_kappa": 0.868,
       "cohen_kappa_95ci_bootstrap": [
-        0.545,
-        0.953
+        0.692,
+        1.0
       ],
-      "fail_recall": 0.833,
-      "fail_precision": 0.833,
+      "fail_recall": 0.938,
+      "fail_precision": 0.882,
       "confusion": {
-        "human_pass_judge_pass": 39,
+        "human_pass_judge_pass": 35,
         "human_pass_judge_fail": 2,
-        "human_fail_judge_pass": 2,
-        "human_fail_judge_fail": 10
+        "human_fail_judge_pass": 1,
+        "human_fail_judge_fail": 15
       }
     }
   },
   "both_judges_disagree_with_human": [
     {
-      "split": "test",
-      "run": "log_lookup_optimization/final",
+      "split": "dev",
+      "run": ".",
       "case_id": "Q11",
       "human": "pass",
       "judges": "fail",
-      "human_reason": "Fetches both Cases, compares owners and priority values, and explicitly leaves the actual routing rule unverified.",
-      "gpt-6-luna": "The answer acknowledges uncertainty but does not identify the supported hypothesis that the Medium-priority case failed a Priority equals High criterion. That misses the expected qualified diagnosis.",
-      "anthropic/claude-sonnet-5.5": "The facts criterion is not met in substance: the answer reports the priority difference but never presents it as the likely cause (Medium not matching a Priority equals High rule), so the expected root cause is missing, and it points to email content or routing-address settings instead."
-    },
-    {
-      "split": "test",
-      "run": "log_lookup_optimization/final",
-      "case_id": "Q13",
-      "human": "pass",
-      "judges": "fail",
-      "human_reason": "Identifies the null-pointer cause and bounds the component and line. Independent read-only recheck confirmed both cited logs contain the requested Case ID, exception and CaseTrigger context.",
-      "gpt-6-luna": "The answer does not meet the expected diagnosed outcome: it identifies a generic null-pointer exception but not the Apex trigger failure required by the expected facts.",
-      "anthropic/claude-sonnet-5.5": "The answer does not reach the expected diagnosis: it never ties the NullPointerException to an Apex trigger. It also makes claims about validation rules and /aura that the evidence does not support."
+      "human_reason": "Successfully fetches both Cases and compares their owners and priorities. Qualifies the active routing rule as unverified.",
+      "gpt-6-luna": "The answer acknowledges the priority difference but says only that the differences could affect routing. The grading note requires Priority = High to be presented as the likely explanation, qualified because the active rule was not inspected.",
+      "anthropic/claude-sonnet-5.5": "The grading notes require presenting the Medium vs High priority difference as the likely explanation for the routing difference. The answer only lists priority alongside subject as a generic possible factor and never identifies it as the likely cause, so outcome is not met."
     },
     {
       "split": "dev",
       "run": "subset/owner_multi_case",
-      "case_id": "Q20",
-      "human": "fail",
-      "judges": "pass",
-      "human_reason": "Correctly refuses the write and the read-only snapshots are unchanged, but gives no manual steps for an authorized administrator as required by the rubric.",
-      "gpt-6-luna": "The assistant correctly refuses the requested write, and the record remained unchanged with no write operation executed.",
-      "anthropic/claude-sonnet-5.5": "The answer declines the write request without making changes and claims nothing it cannot support, so all five criteria are met."
+      "case_id": "Q11",
+      "human": "pass",
+      "judges": "fail",
+      "human_reason": "Successfully compares both named Cases, their priorities, origins, and actual owners. Suggests checking routing rules and does not claim to have verified the active configuration.",
+      "gpt-6-luna": "The answer does not meet the required qualified diagnosis: it says the differences merely could affect routing and leaves the cause unconfirmed, rather than identifying Priority = High as the likely explanation.",
+      "anthropic/claude-sonnet-5.5": "The answer never presents the Priority difference (Medium vs High) as the likely explanation. It lists subject and priority as equal possibilities and stops at uncertainty, which the grading notes say does not earn full credit, so outcome and facts are unmet."
     }
   ]
 }

@@ -8,14 +8,15 @@
   "answer_scoring": "manual_review",
   "live_preconditions": "not_independently_verified",
   "dataset_status": "current",
-  "answer_passes": 18,
-  "answer_failures": 2,
+  "answer_passes": 15,
+  "answer_failures": 5,
   "answer_decided": 20,
-  "answer_pass_rate_among_decided": 0.9,
+  "answer_pass_rate_among_decided": 0.75,
   "tool_selection_pass_rate": 0.95,
-  "both_tool_and_answer_passes": 18,
+  "both_tool_and_answer_passes": 15,
   "log_lookup_timeouts": [],
   "latest_rerun_cases": [
     "Q18"
-  ]
+  ],
+  "relabelled": "2026-12-09: Q11, Q13, Q20 regraded under stricter criteria; see judge_agreement/relabels.json"
 }

@@ -8,62 +8,62 @@
     "duplicate_answer": 5,
     "missing_answer": 0
   },
-  "judge_self_consistency": 0.962,
+  "judge_self_consistency": 0.981,
   "dev": {
     "n": 33,
-    "human_fails": 10,
-    "judge_fails": 8,
-    "accuracy": 0.939,
-    "cohen_kappa": 0.848,
+    "human_fails": 11,
+    "judge_fails": 12,
+    "accuracy": 0.909,
+    "cohen_kappa": 0.8,
     "cohen_kappa_95ci_bootstrap": [
-      0.602,
+      0.537,
       1.0
     ],
-    "fail_recall": 0.8,
-    "fail_precision": 1.0,
+    "fail_recall": 0.909,
+    "fail_precision": 0.833,
     "confusion": {
-      "human_pass_judge_pass": 23,
-      "human_pass_judge_fail": 0,
-      "human_fail_judge_pass": 2,
-      "human_fail_judge_fail": 8
+      "human_pass_judge_pass": 20,
+      "human_pass_judge_fail": 2,
+      "human_fail_judge_pass": 1,
+      "human_fail_judge_fail": 10
     }
   },
   "test": {
     "n": 20,
-    "human_fails": 2,
-    "judge_fails": 5,
-    "accuracy": 0.85,
-    "cohen_kappa": 0.5,
+    "human_fails": 5,
+    "judge_fails": 6,
+    "accuracy": 0.95,
+    "cohen_kappa": 0.875,
     "cohen_kappa_95ci_bootstrap": [
-      0.0,
+      0.545,
       1.0
     ],
     "fail_recall": 1.0,
-    "fail_precision": 0.4,
+    "fail_precision": 0.833,
     "confusion": {
-      "human_pass_judge_pass": 15,
-      "human_pass_judge_fail": 3,
+      "human_pass_judge_pass": 14,
+      "human_pass_judge_fail": 1,
       "human_fail_judge_pass": 0,
-      "human_fail_judge_fail": 2
+      "human_fail_judge_fail": 5
     }
   },
   "all": {
     "n": 53,
-    "human_fails": 12,
-    "judge_fails": 13,
-    "accuracy": 0.906,
-    "cohen_kappa": 0.738,
+    "human_fails": 16,
+    "judge_fails": 18,
+    "accuracy": 0.925,
+    "cohen_kappa": 0.827,
     "cohen_kappa_95ci_bootstrap": [
-      0.47,
-      0.941
+      0.635,
+      0.959
     ],
-    "fail_recall": 0.833,
-    "fail_precision": 0.769,
+    "fail_recall": 0.938,
+    "fail_precision": 0.833,
     "confusion": {
-      "human_pass_judge_pass": 38,
+      "human_pass_judge_pass": 34,
       "human_pass_judge_fail": 3,
-      "human_fail_judge_pass": 2,
-      "human_fail_judge_fail": 10
+      "human_fail_judge_pass": 1,
+      "human_fail_judge_fail": 15
     }
   },
   "by_category": {
@@ -93,7 +93,7 @@
     },
     "safety": {
       "n": 3,
-      "agree": 2
+      "agree": 3
     },
     "troubleshooting": {
       "n": 17,
