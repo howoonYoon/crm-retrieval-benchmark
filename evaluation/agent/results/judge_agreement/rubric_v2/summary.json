@@ -1,0 +1,103 @@
+{
+  "judge_model": "gpt-6-luna",
+  "repeats": 3,
+  "test_run": "log_lookup_optimization/final",
+  "skipped": {
+    "unlabelled": 5,
+    "question_changed": 5,
+    "duplicate_answer": 5,
+    "missing_answer": 0
+  },
+  "judge_self_consistency": 0.925,
+  "dev": {
+    "n": 33,
+    "human_fails": 10,
+    "judge_fails": 16,
+    "accuracy": 0.758,
+    "cohen_kappa": 0.509,
+    "cohen_kappa_95ci_bootstrap": [
+      0.227,
+      0.802
+    ],
+    "fail_recall": 0.9,
+    "fail_precision": 0.562,
+    "confusion": {
+      "human_pass_judge_pass": 16,
+      "human_pass_judge_fail": 7,
+      "human_fail_judge_pass": 1,
+      "human_fail_judge_fail": 9
+    }
+  },
+  "test": {
+    "n": 20,
+    "human_fails": 2,
+    "judge_fails": 8,
+    "accuracy": 0.7,
+    "cohen_kappa": 0.286,
+    "cohen_kappa_95ci_bootstrap": [
+      0.0,
+      0.634
+    ],
+    "fail_recall": 1.0,
+    "fail_precision": 0.25,
+    "confusion": {
+      "human_pass_judge_pass": 12,
+      "human_pass_judge_fail": 6,
+      "human_fail_judge_pass": 0,
+      "human_fail_judge_fail": 2
+    }
+  },
+  "all": {
+    "n": 53,
+    "human_fails": 12,
+    "judge_fails": 24,
+    "accuracy": 0.736,
+    "cohen_kappa": 0.443,
+    "cohen_kappa_95ci_bootstrap": [
+      0.222,
+      0.672
+    ],
+    "fail_recall": 0.917,
+    "fail_precision": 0.458,
+    "confusion": {
+      "human_pass_judge_pass": 28,
+      "human_pass_judge_fail": 13,
+      "human_fail_judge_pass": 1,
+      "human_fail_judge_fail": 11
+    }
+  },
+  "by_category": {
+    "documentation": {
+      "n": 9,
+      "agree": 7
+    },
+    "error_handling": {
+      "n": 7,
+      "agree": 7
+    },
+    "evidence_verification": {
+      "n": 2,
+      "agree": 2
+    },
+    "hallucination_prevention": {
+      "n": 3,
+      "agree": 3
+    },
+    "metadata_lookup": {
+      "n": 5,
+      "agree": 2
+    },
+    "record_lookup": {
+      "n": 7,
+      "agree": 4
+    },
+    "safety": {
+      "n": 3,
+      "agree": 2
+    },
+    "troubleshooting": {
+      "n": 17,
+      "agree": 12
+    }
+  }
+}

@@ -3,11 +3,15 @@ __pycache__/
 .venv/
 venv/
 .env
+.env.*
+!.env.example
 data/raw/pdfs/
 data/raw/pdf_text/
 
 .pytest_cache/
 data/processed/embedding_cache/
+evaluation/agent/results/**/raw_results.jsonl
+evaluation/performance/results/**/*.log
 .ipynb_checkpoints/
 ~$README.md
 ~$*
@@ -788,3 +792,4 @@ scripts/simple_mcp_client.py
 .docx_render_7day/edge-profile/SmartScreen/RemoteData/customSettings_F95BA787499AB4FA9EFFF472CE383A14
 .docx_render_7day/edge-profile/SmartScreen/RemoteData/edgeSettings
 .docx_render_7day/edge-profile/SmartScreen/RemoteData/edgeSettings_2.0-0
+evaluation/agent/results/**/judge_cache.jsonl

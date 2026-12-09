@@ -20,6 +20,8 @@ from agent.mcp_client import MCPClient
 from agent.runner import agent_runtime, create_conversation
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
+MAX_RECORDED_OUTPUT = 20000
+
 
 class EvaluationMCPClient(MCPClient):
     """Inject a timeout for the selected scenario without touching real Salesforce."""
@@ -108,6 +110,8 @@ def recorded_calls(messages: list) -> list[dict]:
                 "status": payload["status"],
                 "error_code": data.get("error_code") if isinstance(data, dict) else None,
                 **({"case_id": call.get("args", {}).get("case_id")} if name == "get_case_record" else {}),
+                # The judge grades grounding against what the agent actually received.
+                "output": json.dumps(data, ensure_ascii=False)[:MAX_RECORDED_OUTPUT],
             })
     return calls
 
@@ -266,6 +270,7 @@ def main() -> None:
     parser.add_argument("--results-dir", type=Path)
     parser.add_argument("--case", action="append", help="Run only the specified scenario ID; may be repeated.")
     parser.add_argument("--validate-only", action="store_true", help="Validate fixtures and questions without API calls.")
+    parser.add_argument("--judge", action="store_true", help="Grade answers with the LLM judge after the run.")
     args = parser.parse_args()
     try:
         cases, fixtures = load_inputs()
@@ -290,6 +295,12 @@ def main() -> None:
     default_output = ROOT / "results"
     output = args.results_dir or (default_output / "subset" if args.case else default_output)
     asyncio.run(run(cases, fixtures, output))
+    if args.judge:
+        from evaluation.agent.judge import create_judge, judge_results_dir, load_dataset
+
+        judge = create_judge(output / "judge_cache.jsonl")
+        summary = asyncio.run(judge_results_dir(judge, output, load_dataset(), fixtures))
+        print(f"Judge passes: {summary['judge_passes']}/{summary['judge_decided']}")
 
 
 if __name__ == "__main__":
