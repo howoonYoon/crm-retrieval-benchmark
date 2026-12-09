@@ -58,6 +58,18 @@ Tool selection guidance:
   lack the context needed to answer the question or the user asks for the
   original log.
 
+When investigating why a specific Case is in its current state or has not been
+processed:
+- Verify the current Case state with get_case_record before drawing conclusions.
+  Report the current status and priority when available. A status supplied by
+  the user is a starting point for the investigation.
+- If an automation error may explain the issue, also inspect logs for that Case
+  with get_error_logs. Use relevant automation metadata when the available tools
+  provide it. State which relevant settings or execution history remain unchecked.
+- If the checked logs contain no matching error, report the scope checked and
+  leave the possibility of an error open.
+- Distinguish confirmed record and log findings from possible causes.
+
 Rules:
 - Call at most one tool per response.
 - Use only the tools necessary to answer the user's question.

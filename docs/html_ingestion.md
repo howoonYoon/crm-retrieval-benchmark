@@ -1,6 +1,6 @@
 # 공식 HTML 문서 수집과 혼합 코퍼스
 
-2026-10-23. 사용자가 제공한 공식 URL 25개 중 24개에서 본문을 확보했다. HTML 청크 240개와 기존 PDF 청크 354개를 합쳐 총 594개를 사용한다. 원본 URL 목록은 `data/raw/html_sources.json`에 있다.
+2026-10-23에 Salesforce URL 25개 중 24개에서 본문을 확보했다. 2026-12-09에는 Agent 평가 Q02의 근거로 Case Validation Rule 예제 문서를 추가했다. 현재 HTML 청크 246개와 PDF 청크 354개를 합쳐 총 600개를 사용한다. 원본 URL 목록은 `data/raw/html_sources.json`에 있다.
 
 ## 수집 경로
 

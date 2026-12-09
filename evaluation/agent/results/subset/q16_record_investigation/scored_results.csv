@@ -1,0 +1,2 @@
+case_id,category,status,duration_ms,tool_selection_pass,missing_tools,unexpected_tools,missing_case_lookups,answer_verdict,answer_reason
+Q16,hallucination_prevention,completed,17314.2,True,,,0,pass,"Confirms the live Case is New with Medium priority, reports no matching error in 48 inspected debug logs, and leaves automation configuration and execution history unchecked without asserting or ruling out an automation failure."

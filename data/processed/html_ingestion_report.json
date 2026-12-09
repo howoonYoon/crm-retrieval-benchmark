@@ -1,8 +1,8 @@
 {
-  "requested_urls": 25,
-  "successful_urls": 24,
+  "requested_urls": 26,
+  "successful_urls": 25,
   "failed_urls": 1,
-  "chunks": 240,
+  "chunks": 246,
   "pages": [
     {
       "url": "https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_triggers_order_of_execution.htm",
@@ -173,6 +173,16 @@
       "fetched_at": "2026-10-23T04:17:50.310251+00:00",
       "source_version": null,
       "chunks": 5
+    },
+    {
+      "url": "https://help.salesforce.com/s/articleView?id=000396082&language=en_US&type=1",
+      "title": "How to create a validation rule to fix Status change issue on Case record",
+      "status": "ok",
+      "method": "rendered_html",
+      "source_sha256": "38393fe5246840e6c98fc3ee5795bf2dab39a7999a64e57b787c8dec0a6d4643",
+      "fetched_at": "2026-12-09T18:58:34.600952+00:00",
+      "source_version": null,
+      "chunks": 6
     },
     {
       "url": "https://help.salesforce.com/s/articleView?id=flow_build_data_update.htm&language=en_US&type=0",

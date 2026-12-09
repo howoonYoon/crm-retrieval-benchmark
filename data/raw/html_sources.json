@@ -202,5 +202,11 @@
       "q19"
     ],
     "document_type": "html"
+  },
+  {
+    "title_hint": "How to create a validation rule to fix Status change issue on Case record",
+    "url": "https://help.salesforce.com/s/articleView?id=000396082&language=en_US&type=1",
+    "query_hints": [],
+    "document_type": "html"
   }
 ]

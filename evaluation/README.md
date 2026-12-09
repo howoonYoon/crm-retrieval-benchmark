@@ -156,7 +156,7 @@ However, Salesforce's online documentation is spread across many web pages and c
 
 ## Corpus
 
-The current corpus contains **594 retrieval documents**: 354 chunks from 12 Salesforce PDFs and 240 HTML chunks from 24 official article URLs. The original PDF passages are preserved. The HTML manifest contains 25 URLs; the OTT API root was excluded because its referenced schema returned 404.
+The current corpus contains **600 retrieval documents**, including 354 chunks from 12 Salesforce PDFs and 246 HTML chunks from 25 Salesforce article URLs. The HTML manifest lists 26 URLs. The OTT API root was excluded because its referenced schema returned 404. The Case validation rule article supports Q02 in the agent evaluation.
 
 `src/build_html_corpus.py` downloads static HTML, resolves the public Salesforce Atlas article API, and renders Salesforce Help when necessary. It removes navigation/UI noise, extracts heading-based sections, preserves code and table context, and splits long sections into at most 220 alphanumeric tokens per chunk. New chunks include title, URL, section, document type, parent/section/chunk IDs, fetch time, hashes and source version where available. BM25 and dense use the same combined document list and section context.
 
@@ -199,17 +199,23 @@ the object without additional conversion.
 - Core MRR@5: reciprocal rank of the first core-labelled passage in the returned top 5.
 - p95 latency: query-time latency; in the label-only rescore below it is reused from the archived retrieval run.
 
-The current [query set](../docs/query_set.md) has 20 questions and 58 core labels across 594 searchable PDF and HTML chunks. Ten questions were revised on 2026-12-01, and the affected labels were reviewed against the corpus. See the [answer guide](../docs/query_answers.md) and [label review](../results/core_label_review.json).
+The [retrieval query set](../docs/query_set.md) has 20 questions and 58 core labels. The recorded retrieval scores use the 594-chunk corpus from before the Case validation rule article was added. Ten questions were revised on 2026-12-01, and the affected labels were reviewed against that corpus. See the [answer guide](../docs/query_answers.md) and [label review](../results/core_label_review.json).
 
 Core steps and direct alternatives can produce multiple labels. In the revised set, q19 and q20 each have six, giving a mean theoretical recall@5 ceiling of 0.983333. Label selection is independent of retrieval rank.
 
 ### Agent and reliability
 
-The latest 20-scenario evaluation achieved **90% task success (18/20)** and
+The recorded 20-scenario baseline achieved **90% task success (18/20)** and
 **95% tool selection accuracy (19/20)**. Task success requires both a correct
-tool selection and a passing answer review. The latest aggregate includes a
+tool selection and a passing answer review. The baseline includes a
 Q18 rerun after its wording changed. [Scenario scores](../evaluation/agent/results/log_lookup_optimization/final/scored_results.csv) ·
 [Evaluation summary](../evaluation/agent/results/log_lookup_optimization/final/summary.json)
+
+The two baseline failures passed targeted reruns on 2026-12-09. The baseline
+is the most recent evaluation covering all 20 scenarios.
+
+- Q02 retrieved the newly added Salesforce Case validation rule article and cited it for the setup and sample formula. [Q02 score](agent/results/subset/q02_validation_rule/scored_results.csv)
+- Q16 fetched the live Case after the prompt change and confirmed status `New` and priority `Medium`. It found no matching error in 48 inspected debug logs and reported that automation configuration and execution history were unchecked. [Q16 score](agent/results/subset/q16_record_investigation/scored_results.csv)
 
 In the same-question comparison before that Q18 change, bounded parallel
 Apex log reads and HTTP connection reuse reduced tool timeouts from **4 to 0**.

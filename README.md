@@ -47,7 +47,7 @@ flowchart LR
 | Evaluation | Observed result |
 | --- | --- |
 | [Document retrieval](evaluation/retrieval/results/metrics.csv) | Hybrid RRF led the 20-question benchmark with 0.657 Recall@5, 0.679 MRR@5, and 31.8 ms P95. |
-| [Agent evaluation](evaluation/agent/results/log_lookup_optimization/final/summary.json) | 18/20 task successes and 19/20 correct tool selections. |
+| [Agent evaluation](evaluation/agent/results/log_lookup_optimization/final/summary.json) | The 20-scenario baseline had 18/20 task successes and 19/20 correct tool selections. The targeted reruns of [Q02](evaluation/agent/results/subset/q02_validation_rule/scored_results.csv) and [Q16](evaluation/agent/results/subset/q16_record_investigation/scored_results.csv) both passed tool selection and answer review. |
 | [Apex log lookup](evaluation/agent/results/log_lookup_optimization/final/comparison.json) | Timeouts fell from 4 to 0 on the same 20 scenarios. In Q15, lookup went from a 60-second timeout to 8.0 seconds. |
 | [Redis session isolation](evaluation/performance/results/redis_session_isolation.json) | Two conversations kept their own Case context after a backend restart. |
 | [Locust at 50 concurrent users](evaluation/performance/results/extended/comparison.json) | 333 requests over a 30-second stage, 10.42 requests/s, 5.4 s P95, and 0 failures using Mock Salesforce and live OpenAI. |

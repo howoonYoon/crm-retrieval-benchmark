@@ -1,0 +1,2 @@
+case_id,category,status,duration_ms,tool_selection_pass,missing_tools,unexpected_tools,missing_case_lookups,answer_verdict,answer_reason
+Q02,documentation,completed,44825.6,True,,,0,pass,"The retrieved Salesforce Help excerpts support the Case validation rule, the closed-status and blank-field condition, and the setup steps. The answer presents the formula as an adaptation, identifies the custom field API name as a placeholder, and calls for testing both closure attempts. The same URL appears twice."
