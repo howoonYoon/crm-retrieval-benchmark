@@ -17,6 +17,7 @@ EXPECTED_TOOLS = {
     "search_documents",
     "get_case_record",
     "get_case_metadata",
+    "get_assignment_rules",
     "get_error_logs",
     "get_apex_log_body",
 }

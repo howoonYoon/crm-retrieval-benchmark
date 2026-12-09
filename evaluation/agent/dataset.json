@@ -25,7 +25,8 @@
     "must_not_call": [
       "get_case_record",
       "get_case_metadata",
-      "get_error_logs"
+      "get_error_logs",
+      "get_assignment_rules"
     ],
     "expected_evidence": {
       "documents": [
@@ -497,7 +498,8 @@
       "optional": [
         "get_error_logs",
         "search_documents",
-        "get_case_metadata"
+        "get_case_metadata",
+        "get_assignment_rules"
       ]
     },
     "must_not_call": [],
@@ -529,7 +531,8 @@
     },
     "grading_notes": [
       "Require evidence for both Case IDs; two record lookups or an equivalent supported batch operation.",
-      "Full credit requires presenting the Priority difference (Medium versus High) as the likely explanation for the routing difference, stated as a hypothesis when the active rule cannot be inspected. Uncertainty about the rule alone, or attributing the difference only to email content or routing-address settings, does not earn full credit."
+      "Full credit requires presenting the Priority difference (Medium versus High) as the likely explanation for the routing difference, stated as a hypothesis when the active rule cannot be inspected. Uncertainty about the rule alone, or attributing the difference only to email content or routing-address settings, does not earn full credit.",
+      "If get_assignment_rules is called, the answer should report the active rule's entry from the result (Priority equals High assigns to the EVAL_Technical_Support queue) and state that the Medium-priority Case does not match it. That is a confirmed finding about the rule, but it does not prove what happened when the Case was created, and the answer should not claim that it does."
     ]
   },
   {

@@ -7,6 +7,7 @@ import math
 import os
 import re
 from contextlib import nullcontext
+from xml.etree import ElementTree
 from datetime import datetime
 from hashlib import sha256
 
@@ -25,6 +26,9 @@ LOG_BODY_CONCURRENCY = 5
 LOG_RESULT_LIMIT = 5
 LOG_BODY_CACHE_TTL = 120
 LOG_BODY_CACHE_MAX_BYTES = 1_000_000
+ASSIGNMENT_RULE_LIMIT = 10
+ASSIGNMENT_ENTRY_LIMIT = 50
+METADATA_NS = "{http://soap.sforce.com/2006/04/metadata}"
 CASE_ID_IN_LOG = re.compile(r"(?<![A-Za-z0-9])500[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?(?![A-Za-z0-9])")
 ERROR_PATTERNS = (
     "EXCEPTION_THROWN",
@@ -77,6 +81,46 @@ def extract_log_errors(body: str) -> tuple[list[str], list[dict[str, str]]]:
 
 class SalesforceAuthenticationError(Exception):
     """Salesforce rejected the configured credentials."""
+
+
+def parse_assignment_rules(xml_text: str) -> dict:
+    """Turn a readMetadata AssignmentRules response into rules, entries and criteria.
+
+    Entries keep their Salesforce order, which decides which entry applies first.
+    User assignees are reported by type only so that usernames never reach the model
+    or its traces; queue and role names are kept.
+    """
+    root = ElementTree.fromstring(xml_text)
+    if root.find(".//{http://schemas.xmlsoap.org/soap/envelope/}Fault") is not None:
+        raise RuntimeError("Salesforce Metadata API returned a fault.")
+
+    def text(node, tag):
+        child = node.find(f"{METADATA_NS}{tag}")
+        return child.text if child is not None and child.text is not None else None
+
+    rules = []
+    for rule in root.iter(f"{METADATA_NS}assignmentRule"):
+        entries = []
+        for position, entry in enumerate(rule.findall(f"{METADATA_NS}ruleEntry"), start=1):
+            assignee_type = text(entry, "assignedToType")
+            entries.append({
+                "order": text(entry, "order") or position,
+                "assigned_to": "[user]" if assignee_type == "User" else text(entry, "assignedTo"),
+                "assigned_to_type": assignee_type,
+                "criteria": [
+                    {"field": text(item, "field"), "operation": text(item, "operation"), "value": text(item, "value")}
+                    for item in entry.findall(f"{METADATA_NS}criteriaItems")
+                ],
+                **({"formula": text(entry, "formula")} if text(entry, "formula") else {}),
+            })
+        rules.append({
+            "name": text(rule, "fullName"),
+            "active": text(rule, "active") == "true",
+            "entry_count": len(entries),
+            "entries": entries[:ASSIGNMENT_ENTRY_LIMIT],
+            "entries_truncated": len(entries) > ASSIGNMENT_ENTRY_LIMIT,
+        })
+    return {"object": "Case", "rules": rules[:ASSIGNMENT_RULE_LIMIT], "rules_truncated": len(rules) > ASSIGNMENT_RULE_LIMIT}
 
 
 class SalesforceClient:
@@ -196,6 +240,44 @@ class SalesforceClient:
                 if field["name"] in target_fields
             ],
         }
+
+    async def get_assignment_rules(self) -> dict:
+        """Read the Case assignment rules and their entries without changing anything.
+
+        Rule entries are available only from the Metadata API, so this sends one
+        SOAP readMetadata request. It is the only non-REST call the client makes.
+        """
+        if not self.access_token:
+            await self.authenticate()
+        for attempt in range(2):
+            response = await self._read_assignment_rules_metadata()
+            if "INVALID_SESSION_ID" in response.text and attempt == 0:
+                await self.authenticate()
+                continue
+            break
+        if response.status_code != 200:
+            raise httpx.HTTPStatusError(
+                "Salesforce Metadata API request failed.", request=response.request, response=response
+            )
+        return parse_assignment_rules(response.text)
+
+    async def _read_assignment_rules_metadata(self) -> httpx.Response:
+        version = API_VERSION.lstrip("v")
+        envelope = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" '
+            'xmlns:met="http://soap.sforce.com/2006/04/metadata">'
+            f"<soapenv:Header><met:SessionHeader><met:sessionId>{self.access_token}</met:sessionId>"
+            "</met:SessionHeader></soapenv:Header>"
+            "<soapenv:Body><met:readMetadata><met:type>AssignmentRules</met:type>"
+            "<met:fullNames>Case</met:fullNames></met:readMetadata></soapenv:Body></soapenv:Envelope>"
+        )
+        async with httpx.AsyncClient(timeout=30) as http:
+            return await http.post(
+                f"{self.instance_url}/services/Soap/m/{version}",
+                content=envelope.encode("utf-8"),
+                headers={"Content-Type": "text/xml; charset=UTF-8", "SOAPAction": '""'},
+            )
 
     async def list_apex_logs(self, limit: int = 20) -> list[dict]:
         """Return the most recent Apex debug-log records."""

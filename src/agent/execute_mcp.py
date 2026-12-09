@@ -20,7 +20,8 @@ LOGGER = logging.getLogger(__name__)
 MAX_TOOL_CALLS = 6
 TOOL_TIMEOUT_SECONDS = 60
 ALLOWED_TOOL_NAMES = {
-    "search_documents", "get_case_record", "get_case_metadata", "get_error_logs", "get_apex_log_body",
+    "search_documents", "get_case_record", "get_case_metadata", "get_assignment_rules",
+    "get_error_logs", "get_apex_log_body",
 }
 
 CASE_ID_TOOLS = {

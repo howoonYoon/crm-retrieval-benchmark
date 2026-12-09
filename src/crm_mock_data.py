@@ -162,6 +162,30 @@ def get_case_metadata() -> dict[str, Any]:
     }
 
 
+def get_assignment_rules() -> dict[str, Any]:
+    """Return mock Case assignment rules."""
+    return {
+        "schema_version": "1.0",
+        "status": "ok",
+        "data_source": "mock",
+        "is_mock": True,
+        "object": "Case",
+        "rules": [{
+            "name": "Mock_Case_Assignment",
+            "active": True,
+            "entry_count": 1,
+            "entries": [{
+                "order": 1,
+                "assigned_to": "Mock_Support_Queue",
+                "assigned_to_type": "Queue",
+                "criteria": [{"field": "Case.Priority", "operation": "equals", "value": "High"}],
+            }],
+            "entries_truncated": False,
+        }],
+        "rules_truncated": False,
+    }
+
+
 def get_error_logs(case_id: str | None = None) -> dict[str, Any]:
     """Return mock Case-specific logs or the most recent mock errors."""
     normalized_case_id = case_id.strip() if case_id else None

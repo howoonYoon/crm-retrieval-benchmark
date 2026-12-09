@@ -1,0 +1,15 @@
+{
+  "status": "completed",
+  "cases_requested": 2,
+  "cases_run": 2,
+  "completed": 2,
+  "errors": 0,
+  "tool_selection_passes": 2,
+  "answer_scoring": "not_run",
+  "live_preconditions": "not_independently_verified",
+  "judge_model": "anthropic/claude-sonnet-5.5",
+  "judge_repeats": 1,
+  "judge_passes": 2,
+  "judge_decided": 2,
+  "judge_unanimous": 2
+}

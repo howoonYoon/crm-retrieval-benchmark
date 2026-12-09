@@ -1,0 +1,3 @@
+case_id,category,status,duration_ms,tool_selection_pass,missing_tools,unexpected_tools,missing_case_lookups,answer_verdict,judge_verdict,judge_votes,judge_failed_criteria,judge_reason
+Q01,documentation,completed,28065.5,True,,,0,not_scored,pass,pass,,"The answer gives a correct, documentation-supported explanation of using ordered, active Case Assignment Rules to route by priority, with no unsupported org claims and no prohibited claims."
+Q11,troubleshooting,completed,13072.9,True,,,0,not_scored,pass,pass,,"The answer compared both cases and tied the routing difference to Priority Medium versus High under the active rule. It also clearly limited the finding to current configuration, as the grading notes require."

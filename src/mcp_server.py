@@ -13,6 +13,7 @@ from pydantic import Field
 
 from crm_mock_data import (
     CaseNotFoundError,
+    get_assignment_rules as load_assignment_rules,
     get_case_metadata as load_case_metadata,
     get_case_record as load_case_record,
     get_error_logs as load_error_logs,
@@ -121,6 +122,23 @@ async def get_case_metadata() -> dict[str, Any]:
             "label": "Case",
             "fields": metadata.get("fields", []),
         },
+    }
+
+
+@mcp.tool()
+@report_crm_errors
+async def get_assignment_rules() -> dict[str, Any]:
+    """Retrieve the read-only Case assignment rules, their active state, and each entry's criteria and assignee."""
+    if not use_live_salesforce():
+        return load_assignment_rules()
+
+    rules = await get_salesforce_client().get_assignment_rules()
+    return {
+        "schema_version": "1.0",
+        "status": "ok",
+        "data_source": "salesforce",
+        "is_mock": False,
+        **rules,
     }
 
 

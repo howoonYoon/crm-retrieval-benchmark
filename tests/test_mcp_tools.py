@@ -21,6 +21,7 @@ class MCPToolRegistrationTests(unittest.IsolatedAsyncioTestCase):
                 "search_documents",
                 "get_case_record",
                 "get_case_metadata",
+                "get_assignment_rules",
                 "get_error_logs",
                 "get_apex_log_body",
             },
@@ -50,6 +51,7 @@ class MCPToolRegistrationTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertNotIn("required", tools_by_name["get_case_metadata"].input_schema)
         self.assertNotIn("required", tools_by_name["get_error_logs"].input_schema)
+        self.assertEqual(tools_by_name["get_assignment_rules"].input_schema.get("properties", {}), {})
         self.assertEqual(
             tools_by_name["get_apex_log_body"].input_schema["required"], ["log_id"]
         )

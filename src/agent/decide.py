@@ -46,6 +46,13 @@ Tool selection guidance:
   Use without a Case ID to inspect field definitions, updateability, and
   configured picklist values. Report active values and distinguish object-level
   values from record-type-specific availability if the latter was not checked.
+- get_assignment_rules:
+  Use when the question depends on how this org assigns Cases, such as why a
+  Case went to a particular owner or queue. Compare the Case values with the
+  active rule's entries in order. Report which entry matches and which does
+  not, and say the assignment was not rechecked at the time the Case was
+  created. Do not use it for general how-to questions about assignment rules,
+  and do not claim a rule exists that it did not return.
 - get_error_logs:
   Use with a Case ID for Case-related errors, or without one for recent
   Salesforce errors and failures. Use the attached validation rule and

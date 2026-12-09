@@ -6,6 +6,22 @@ from typing import Any
 from agent.state import Evidence
 
 
+def _assignment_rule_summary(rule: dict[str, Any]) -> str:
+    """Describe a rule and its ordered entries in one line the answer can be checked against."""
+    state = "active" if rule.get("active") else "inactive"
+    entries = []
+    for entry in rule.get("entries", []):
+        criteria = " AND ".join(
+            f"{item.get('field')} {item.get('operation')} {item.get('value')}"
+            for item in entry.get("criteria", [])
+        ) or str(entry.get("formula") or "no criteria")
+        entries.append(
+            f"entry {entry.get('order')}: {criteria} -> "
+            f"{entry.get('assigned_to_type')} {entry.get('assigned_to')}"
+        )
+    return f"Case assignment rule {rule.get('name')} ({state}): " + ("; ".join(entries) or "no entries")
+
+
 def normalize_evidence(
     tool_name: str,
     data: dict[str, Any],
@@ -69,6 +85,23 @@ def normalize_evidence(
                 source_ref="salesforce:Case:describe",
                 data=metadata,
             )
+        ]
+
+    if tool_name == "get_assignment_rules":
+        rules = data.get("rules")
+
+        if not isinstance(rules, list):
+            raise ValueError("Missing assignment rules.")
+
+        return [
+            Evidence(
+                evidence_type="metadata",
+                summary=_assignment_rule_summary(rule),
+                source_ref=f"salesforce:Case:assignment_rule:{rule.get('name', 'unknown')}",
+                data=rule,
+            )
+            for rule in rules
+            if isinstance(rule, dict)
         ]
 
     if tool_name == "get_error_logs":

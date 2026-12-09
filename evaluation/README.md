@@ -372,8 +372,22 @@ tool selections and 18/20 passes from the Claude Sonnet judge. Q20 passed; Q11 (
 not offered as the likely cause) and Q13 (CaseTrigger not named) still fail.
 No other scenario regressed under the judge. The live guardrail tests passed
 except `test_no_documents_acknowledges_missing_evidence`, which also fails
-about one run in three with the previous prompt. Q11 and Q13 need agent changes
-beyond the prompt, such as reading the full Apex log in Q13.
+about one run in three with the previous prompt.
+
+Q11 needed more than a prompt change: the agent could not read the org's
+assignment rule, so it could only guess. A read-only `get_assignment_rules` MCP
+tool now returns each Case assignment rule with its active state, ordered
+entries, criteria and assignee. Rule entries come only from the Metadata API,
+so the client sends one SOAP `readMetadata` request, the only non-REST call it
+makes. Assignees of type User are reported as `[user]` so usernames do not
+reach the model or its traces. The tool takes no arguments, has no write
+counterpart, and is guarded by the same allowlist and single-call limits as the
+other tools. A full rerun
+([results](../evaluation/agent/results/rerun_assignment_rules/summary.json)) had 20/20 correct
+tool selections and 20/20 passes from the Claude Sonnet judge. Only Q11 called the new tool. It read the
+active rule, said Case ...ZlIrFQAV (Medium) does not match its Priority = High
+entry, and noted that the rule was not rechecked at creation time. Q01, a
+general how-to question, did not call it.
 
 - Q02 retrieved the newly added Salesforce Case validation rule article and cited it for the setup and sample formula. [Q02 score](agent/results/subset/q02_validation_rule/scored_results.csv)
 - Q16 fetched the live Case after the prompt change and confirmed status `New` and priority `Medium`. It found no matching error in 48 inspected debug logs and reported that automation configuration and execution history were unchecked. [Q16 score](agent/results/subset/q16_record_investigation/scored_results.csv)
