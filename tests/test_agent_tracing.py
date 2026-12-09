@@ -54,13 +54,13 @@ class AgentTracingTests(unittest.IsolatedAsyncioTestCase):
             await run_turn(graph, sentinel, {})
             with self.assertRaisesRegex(RuntimeError, sentinel):
                 await run_turn(graph, "Trigger an error", {})
-            client.flush(timeout=5)
 
         self.assertTrue(sent.called)
         packets = [json.loads(call.args[0]) for call in sent.call_args_list]
         self.assertNotIn(sentinel, json.dumps(packets))
         runs = [run for packet in packets for kind in ("post", "patch") for run in packet.get(kind, [])]
         self.assertTrue(any(run.get("session_name") == "test-project" for run in runs))
+        self.assertTrue(any(run.get("name") == "Salesforce troubleshooting turn" and run.get("end_time") for run in runs))
         self.assertTrue(any(run.get("error") == "Run failed." for run in runs))
         self.assertTrue(any(
             {"tool:search_documents", "strategy:bm25", "status:empty"}.issubset(run.get("tags") or [])

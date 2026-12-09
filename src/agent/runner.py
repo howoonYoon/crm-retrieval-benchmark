@@ -67,14 +67,17 @@ async def agent_runtime(
 
 
 async def run_turn(graph: Any, question: str, config: dict[str, Any]) -> dict[str, Any]:
-    with trace_agent_turn():
-        return await asyncio.wait_for(
-            graph.ainvoke(
-                {"messages": [HumanMessage(content=question)]},
-                config={**config, "run_name": "Salesforce troubleshooting turn"},
-            ),
-            timeout=RUN_TIMEOUT_SECONDS,
-        )
+    try:
+        with trace_agent_turn():
+            return await asyncio.wait_for(
+                graph.ainvoke(
+                    {"messages": [HumanMessage(content=question)]},
+                    config={**config, "run_name": "Salesforce troubleshooting turn"},
+                ),
+                timeout=RUN_TIMEOUT_SECONDS,
+            )
+    finally:
+        await flush_agent_traces()
 
 
 def create_conversation(graph: Any) -> Callable[[str], Awaitable[dict[str, Any]]]:

@@ -1,6 +1,7 @@
 """Opt-in LangSmith diagnostics for agent turns."""
 
 import asyncio
+import logging
 import os
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
@@ -48,4 +49,7 @@ def trace_agent_turn() -> Iterator[None]:
 
 async def flush_agent_traces() -> None:
     if tracing_client.cache_info().currsize:
-        await asyncio.to_thread(tracing_client().flush, timeout=3)
+        try:
+            await asyncio.wait_for(asyncio.to_thread(tracing_client().flush, timeout=3), timeout=3.5)
+        except Exception as exc:
+            logging.getLogger(__name__).warning("LangSmith flush did not complete (%s).", type(exc).__name__)

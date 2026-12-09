@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import json
+import logging
 from collections.abc import Callable
 from typing import Any
 
 from langchain_core.messages import AIMessage, SystemMessage
 
-from agent.citations import render_answer, source_id
+from agent.citations import UNVERIFIED_ANSWER, render_answer, source_id
 from agent.state import AgentState
+
+LOGGER = logging.getLogger(__name__)
 
 
 SYSTEM_PROMPT = """
@@ -160,6 +163,13 @@ def create_decide_node(
             "evidence": evidence,
         }
 
+        # The Sources footer is rendered for readers and must not become a model example.
+        history = [
+            message.model_copy(update={"content": message.text.partition("\n\n### Sources\n")[0]})
+            if isinstance(message, AIMessage) and not message.tool_calls and "\n\n### Sources\n" in message.text
+            else message
+            for message in state["messages"]
+        ]
         input_messages = [
             SystemMessage(content=SYSTEM_PROMPT),
             SystemMessage(
@@ -172,7 +182,7 @@ def create_decide_node(
                     )
                 )
             ),
-            *state["messages"],
+            *history,
         ]
 
         # 4회에 도달하면 tool을 bind하지 않은 모델로 답변만 생성한다.
@@ -185,9 +195,19 @@ def create_decide_node(
 
         # LangGraph 가 해당필드 업데이트
         if isinstance(response, AIMessage) and not response.tool_calls:
-            response = response.model_copy(
-                update={"content": render_answer(response.text, evidence)}
-            )
+            answer = render_answer(response.text, evidence)
+            if answer == UNVERIFIED_ANSWER:
+                LOGGER.warning("Agent answer failed citation validation. Retrying final response.")
+                repaired = await model.ainvoke([
+                    *input_messages,
+                    SystemMessage(content=(
+                        "Return the final answer now as one JSON object with answer (string) "
+                        "and source_ids (array of strings). Leave URLs and the Sources section "
+                        "out of answer. Select citations only from the available evidence."
+                    )),
+                ])
+                answer = render_answer(repaired.text, evidence)
+            response = response.model_copy(update={"content": answer})
 
         return {"messages": [response]}
 
