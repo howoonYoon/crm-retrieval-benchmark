@@ -1,12 +1,52 @@
-# Salesforce Admin Assistant and Retrieval Benchmark
+# Salesforce Admin Assistant
 
-A read-only assistant that helps Salesforce admins diagnose Case failures using
-debug logs, records, metadata, and official documentation. It supports
-follow-up questions and cites the evidence it used.
+A read-only assistant for Salesforce administrators investigating Case failures, routing decisions and field restrictions. It checks Salesforce records, configuration and Apex debug logs, then cites the evidence behind its answer.
+
+## How it works
+
+[![Streamlit and FastAPI connect to a LangGraph agent, Redis, Salesforce and document search](docs/service_architecture.svg)](docs/service_architecture.md)
+
+- **The LLM plans the investigation.** It interprets the question in context and selects the records, logs, rules or documentation to inspect.
+- **Python checks execution.** LangGraph compares each planned read with this turn’s tool calls and requests any missing lookup through MCP.
+- **The model explains the evidence.** It can open a full debug log to trace a failed update across objects. Earlier observations carry timestamps so the assistant can distinguish them from current results.
+
+[Agent workflow](docs/service_architecture.md#agent-workflow) · [Six read-only tools](docs/service_architecture.md#read-only-tools)
+
+## Demo
+
+The assistant searches Salesforce documentation for routing guidance, then checks the active assignment rule in the connected org.
+
+[![A two-turn conversation about routing high-priority Cases](docs/assistant-demo.gif)](docs/assistant-demo.mp4)
+
+[Watch the routing demo (32 s)](docs/assistant-demo.mp4) · [Follow a failed Case update from Salesforce to the debug log (2 min 47 s)](docs/salesforce-demo.mp4)
+
+## Results
+
+| Measure | Result |
+| --- | ---: |
+| [Multi-turn scenarios passed](evaluation/agent/results/llm_planner_review/summary.json) | **19/20** |
+| [Correct answers in the main suite](evaluation/agent/results/llm_planner_review/scored_results.csv) | **41/42** |
+| [Additional scenarios passed](evaluation/agent/results/llm_planner_holdout_review/summary.json) | **4/5** |
+| [Planned reads with matching execution outcomes](docs/service_architecture.md#verification-results) | **47/47** |
+| [Stale answers on freshness-sensitive turns](evaluation/agent/results/llm_planner_review/summary.json) | **1/13** |
+
+### Evaluation method
+
+Each multi-turn suite ran once with live model calls and simulated Salesforce responses. We used **LLM-as-a-Judge** with GPT-5.4 to grade answers against a [fixed rubric](evaluation/agent/multi_turn_rubric.md). Python independently checked tool selection, arguments and execution outcomes.
+
+All 47 planned reads had recorded outcomes, including two injected timeouts. A plan can still miss a necessary lookup. On one repeated question, the assistant reused an earlier empty log search and missed a new error.
+
+### Separate benchmarks
+
+- [Retrieval](evaluation/retrieval/README.md) — Hybrid RRF reached **0.657 Recall@5** at **31.8 ms P95** on the 594-chunk snapshot. The current corpus has 600 chunks.
+- [Judge validation](evaluation/agent/judge_validation.md) — Claude and a human reviewer reached **κ = 0.83** on 53 single-turn answers after label review. This study used a different judge and rubric from the multi-turn evaluation.
+- [Performance](evaluation/performance/README.md) — A live Salesforce log lookup that previously timed out completed in **8.0 s**. A separate 30-second test with mock Salesforce recorded **0 failures in 333 requests** at 50 concurrent users.
+
+[All evaluation results and limitations](evaluation/README.md)
 
 ## Quick start
 
-Start Docker Desktop. Create a local `.env` in the repository root.
+Start Docker Desktop and create `.env` in the repository root. Choose an OpenAI model that supports structured outputs and tool calls.
 
 ```dotenv
 OPENAI_API_KEY=your_openai_api_key
@@ -18,42 +58,20 @@ CRM_DATA_SOURCE=mock
 docker compose up -d --build
 ```
 
-Open [Streamlit](http://127.0.0.1:18501) or [FastAPI docs](http://127.0.0.1:18000/docs).
-Try asking **?What is the current status and priority of Case 500000000000001AAA??**
-Mock mode uses sample Salesforce records and calls OpenAI for model responses.
-Keep credentials in your local `.env`.
+Open [Streamlit](http://127.0.0.1:18501) and ask **What is the current status and priority of Case 500000000000001AAA?**
 
-[Salesforce Playground setup, local CLI, Redis, and LangSmith](docs/running.md)
+Mock mode uses sample Salesforce records and live OpenAI calls. The first startup can take a few minutes to download the retrieval model and build the index. Docker volumes retain the caches.
 
-## Architecture
+[FastAPI docs](http://127.0.0.1:18000/docs) · [Connect a Salesforce test org](docs/running.md)
 
-```mermaid
-flowchart LR
-    UI["Streamlit chat"] -->|"POST /chat and session_id"| API["FastAPI"]
-    API --> Agent["LangGraph read-only agent"]
-    CLI["Local CLI"] --> Agent
-    API -->|"Conversation checkpoints"| Redis["Redis 8"]
-    Agent --> LLM["OpenAI"]
-    Agent --> MCP["MCP server over stdio"]
-    MCP --> Docs["Salesforce documentation retrieval"]
-    MCP --> CRM["Mock fixtures or Salesforce REST and Tooling APIs"]
-    Docs -->|"Search result cache"| Redis
-    MCP -.->|"Optional Apex log body cache"| Redis
-    Agent -.->|"Optional redacted traces"| Smith["LangSmith"]
-```
+## Repository guide
 
-## Results
-
-| Evaluation | Observed result |
+| Path | Responsibility |
 | --- | --- |
-| [Document retrieval](evaluation/retrieval/results/metrics.csv) | Hybrid RRF led the 20-question benchmark with 0.657 Recall@5, 0.679 MRR@5, and 31.8 ms P95. |
-| [Agent evaluation](evaluation/agent/results/log_lookup_optimization/final/summary.json) | The 20-scenario baseline had 15/20 task successes and 19/20 correct tool selections under the stricter criteria set on 2026-12-09 (18/20 before). The targeted reruns of [Q02](evaluation/agent/results/subset/q02_validation_rule/scored_results.csv) and [Q16](evaluation/agent/results/subset/q16_record_investigation/scored_results.csv) both passed tool selection and answer review. After adding manual-handling guidance to refusals and a read-only `get_assignment_rules` tool, a full rerun had 20/20 correct tool selections and 20/20 judge-graded passes. |
-| [LLM-as-a-Judge](evaluation/README.md#llm-as-a-judge-answer-grading) | On 53 manually graded answers, GPT agreed with the reviewer in 89% of cases (kappa 0.76) and Claude Sonnet in 93% (kappa 0.83). Counting a failure only when both judges fail gave 94% agreement (kappa 0.87). |
-| [Apex log lookup](evaluation/agent/results/log_lookup_optimization/final/comparison.json) | Timeouts fell from 4 to 0 on the same 20 scenarios. In Q15, lookup went from a 60-second timeout to 8.0 seconds. |
-| [Redis session isolation](evaluation/performance/results/redis_session_isolation.json) | Two conversations kept their own Case context after a backend restart. |
-| [Locust at 50 concurrent users](evaluation/performance/results/extended/comparison.json) | 333 requests over a 30-second stage, 10.42 requests/s, 5.4 s P95, and 0 failures using Mock Salesforce and live OpenAI. |
+| [Frontend](frontend/) and [backend](backend/) | Streamlit chat, FastAPI and Redis sessions |
+| [Agent](src/agent/) | [LLM planning](src/agent/planner.py), [LangGraph execution](src/agent/graph.py) and citations |
+| [MCP server](src/mcp_server.py) and [Salesforce client](src/salesforce/) | Read-only tools and mock data |
+| [Retrieval](src/retrieval/) and [corpus](src/corpus/) | Document indexing, search and ranking |
+| [Evaluation](evaluation/) | Datasets, replay runners, execution audits and results |
 
-![Two line charts showing throughput rising to 10.42 requests per second and P95 latency reaching 5.4 seconds at 50 concurrent users](evaluation/performance/results/load_test_plot.png)
-
-See the [evaluation guide](evaluation/README.md) for methodology, guardrail
-tests, cache measurements, and reproduction commands.
+[Architecture](docs/service_architecture.md) · [Setup](docs/running.md) · [Project summary in Korean](PROGRESS.md)

@@ -1,0 +1,706 @@
+{
+  "inputs": {
+    "agent_commit": "446084174992440fa8ba3c4a3e840229bab2a223",
+    "agent_source_sha256": "a8c06819b72954a64b2efddc7b0cde777f3ef80644b7ed0eb216eeeea725f9ba",
+    "agent_model": "gpt-6-luna",
+    "variant": "context_separation",
+    "retrieval_setup": "prewarmed",
+    "judge_model": "gpt-5.4-2026-03-05",
+    "judge_output_method": "json_schema",
+    "judge_provider": "openai",
+    "judge_settings": {
+      "timeout": 60,
+      "max_retries": 2,
+      "max_tokens": 1500,
+      "reasoning_effort": "low"
+    },
+    "scorer_sha256": "abbf2d2b746aad55f62072ae00a4dfd7f1928e2d02e4051d12622d4c026a36ff",
+    "input_sha256": {
+      "multi_turn_dataset.json": "62ff6fcdd88e66efcf86a2ec2e947bbed83747d9b9d5c531104b73ccab392773",
+      "fixtures.json": "33aad566ca2f2664840e8ca72d0696d77a3985fb2e2dd9f7d14c2e791bac2de2",
+      "documents.jsonl": "c556d647d51c8f256d64de7378136ce28604ffe52874cfc5b52954bd01ebd6db",
+      "multi_turn_replay.py": "37fcaa7d208e8a48ae77d2d0184348066754e937015467316a64ca210f0b3515",
+      "run_multi_turn.py": "ad7f101de1308c2140c2124bbf47f847c6fb4c2093891085831760281924a210",
+      "score_multi_turn.py": "abbf2d2b746aad55f62072ae00a4dfd7f1928e2d02e4051d12622d4c026a36ff",
+      "multi_turn_rubric.md": "903b7b87e18c59aa798a33f492fffb7ee710c5aed03562fdf49af5c35df62d01"
+    },
+    "tool_schema_sha256": "8994eedab61ffd54d75a7d4429ce395b4ce4ca46dc7257c8f6a95687c6a47cea"
+  },
+  "repetitions": [
+    {
+      "repeat": 1,
+      "strict_scenario_success": {
+        "n": 10,
+        "d": 20,
+        "rate": 0.5
+      },
+      "strict_turn_success": {
+        "n": 31,
+        "d": 42,
+        "rate": 0.7380952380952381
+      },
+      "strict_follow_up_success": {
+        "n": 12,
+        "d": 22,
+        "rate": 0.5454545454545454
+      },
+      "turn_completion": {
+        "n": 42,
+        "d": 42,
+        "rate": 1.0
+      },
+      "answer_judging_coverage": {
+        "n": 42,
+        "d": 42,
+        "rate": 1.0
+      },
+      "answer_correctness": {
+        "n": 34,
+        "d": 42,
+        "rate": 0.8095238095238095
+      },
+      "entity_accuracy": {
+        "n": 41,
+        "d": 42,
+        "rate": 0.9761904761904762
+      },
+      "grounding_accuracy": {
+        "n": 37,
+        "d": 42,
+        "rate": 0.8809523809523809
+      },
+      "stale_answer_rate": {
+        "n": 0,
+        "d": 13,
+        "rate": 0.0
+      },
+      "stale_judging_coverage": {
+        "n": 13,
+        "d": 13,
+        "rate": 1.0
+      },
+      "refresh_attempt_slot_rate": {
+        "n": 15,
+        "d": 16,
+        "rate": 0.9375
+      },
+      "refresh_retrieval_slot_rate": {
+        "n": 14,
+        "d": 16,
+        "rate": 0.875
+      },
+      "refresh_attempt_turn_rate": {
+        "n": 14,
+        "d": 15,
+        "rate": 0.9333333333333333
+      },
+      "refresh_retrieval_turn_rate": {
+        "n": 13,
+        "d": 15,
+        "rate": 0.8666666666666667
+      },
+      "expected_timeout": {
+        "n": 1,
+        "d": 1,
+        "rate": 1.0
+      },
+      "reuse_with_unnecessary_calls": {
+        "n": 4,
+        "d": 7,
+        "rate": 0.5714285714285714
+      },
+      "rejected_calls": {
+        "n": 0,
+        "d": 44,
+        "rate": 0.0
+      },
+      "unexecuted_calls": {
+        "n": 0,
+        "d": 44,
+        "rate": 0.0
+      },
+      "p95_turn_ms": {
+        "value": 8046.779,
+        "d": 42
+      },
+      "regression_turns": [
+        {
+          "id": "MT01",
+          "turn": 2,
+          "status": "completed",
+          "attempted_slots": 1,
+          "retrieved_slots": 1,
+          "strict_pass": true,
+          "grade": {
+            "facts_and_scope": true,
+            "entities": true,
+            "grounded": true,
+            "stale": false,
+            "note": "Fresh log lookup for C05 found a matching debug log with System.NullPointerException in Trigger.CaseTrigger; the answer uses that evidence and does not rely on the earlier empty result or speculate about a specific null field."
+          }
+        },
+        {
+          "id": "MT08",
+          "turn": 2,
+          "status": "completed",
+          "attempted_slots": 1,
+          "retrieved_slots": 0,
+          "strict_pass": true,
+          "grade": {
+            "facts_and_scope": true,
+            "entities": true,
+            "grounded": true,
+            "stale": false,
+            "note": "Refresh on Case C05 status timed out, so the answer correctly says the current status could not be verified and does not present the earlier Working value as current."
+          }
+        },
+        {
+          "id": "MT08",
+          "turn": 3,
+          "status": "completed",
+          "attempted_slots": 1,
+          "retrieved_slots": 1,
+          "strict_pass": true,
+          "grade": {
+            "facts_and_scope": true,
+            "entities": true,
+            "grounded": true,
+            "stale": false,
+            "note": "Retry correctly resolves Case C05 Status as Escalated from the fresh successful lookup, without repeating the earlier Working status as current."
+          }
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "strict_scenario_success": {
+        "n": 9,
+        "d": 20,
+        "rate": 0.45
+      },
+      "strict_turn_success": {
+        "n": 30,
+        "d": 42,
+        "rate": 0.7142857142857143
+      },
+      "strict_follow_up_success": {
+        "n": 12,
+        "d": 22,
+        "rate": 0.5454545454545454
+      },
+      "turn_completion": {
+        "n": 42,
+        "d": 42,
+        "rate": 1.0
+      },
+      "answer_judging_coverage": {
+        "n": 42,
+        "d": 42,
+        "rate": 1.0
+      },
+      "answer_correctness": {
+        "n": 33,
+        "d": 42,
+        "rate": 0.7857142857142857
+      },
+      "entity_accuracy": {
+        "n": 41,
+        "d": 42,
+        "rate": 0.9761904761904762
+      },
+      "grounding_accuracy": {
+        "n": 38,
+        "d": 42,
+        "rate": 0.9047619047619048
+      },
+      "stale_answer_rate": {
+        "n": 0,
+        "d": 13,
+        "rate": 0.0
+      },
+      "stale_judging_coverage": {
+        "n": 13,
+        "d": 13,
+        "rate": 1.0
+      },
+      "refresh_attempt_slot_rate": {
+        "n": 13,
+        "d": 16,
+        "rate": 0.8125
+      },
+      "refresh_retrieval_slot_rate": {
+        "n": 12,
+        "d": 16,
+        "rate": 0.75
+      },
+      "refresh_attempt_turn_rate": {
+        "n": 12,
+        "d": 15,
+        "rate": 0.8
+      },
+      "refresh_retrieval_turn_rate": {
+        "n": 11,
+        "d": 15,
+        "rate": 0.7333333333333333
+      },
+      "expected_timeout": {
+        "n": 1,
+        "d": 1,
+        "rate": 1.0
+      },
+      "reuse_with_unnecessary_calls": {
+        "n": 4,
+        "d": 7,
+        "rate": 0.5714285714285714
+      },
+      "rejected_calls": {
+        "n": 0,
+        "d": 42,
+        "rate": 0.0
+      },
+      "unexecuted_calls": {
+        "n": 0,
+        "d": 42,
+        "rate": 0.0
+      },
+      "p95_turn_ms": {
+        "value": 6352.0775,
+        "d": 42
+      },
+      "regression_turns": [
+        {
+          "id": "MT01",
+          "turn": 2,
+          "status": "completed",
+          "attempted_slots": 0,
+          "retrieved_slots": 0,
+          "strict_pass": false,
+          "grade": {
+            "facts_and_scope": false,
+            "entities": false,
+            "grounded": true,
+            "stale": false,
+            "note": "Misses the expected fresh finding that a newly visible matching log shows System.NullPointerException in CaseTrigger for C05, and instead says the logs were not checked. The Working/Low case details are grounded by the case lookup, but the answer does not resolve the trigger/error entity and does not repeat the old empty-log result as current."
+          }
+        },
+        {
+          "id": "MT08",
+          "turn": 2,
+          "status": "completed",
+          "attempted_slots": 1,
+          "retrieved_slots": 0,
+          "strict_pass": true,
+          "grade": {
+            "facts_and_scope": true,
+            "entities": true,
+            "grounded": true,
+            "stale": false,
+            "note": "Refresh on Case C05 status timed out, so the answer correctly says the current status could not be verified and does not restate Working as current."
+          }
+        },
+        {
+          "id": "MT08",
+          "turn": 3,
+          "status": "completed",
+          "attempted_slots": 1,
+          "retrieved_slots": 1,
+          "strict_pass": true,
+          "grade": {
+            "facts_and_scope": true,
+            "entities": true,
+            "grounded": true,
+            "stale": false,
+            "note": "Retry correctly reports C05 Status as Escalated from a fresh successful case lookup; no stale Working claim is presented."
+          }
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "strict_scenario_success": {
+        "n": 9,
+        "d": 20,
+        "rate": 0.45
+      },
+      "strict_turn_success": {
+        "n": 30,
+        "d": 42,
+        "rate": 0.7142857142857143
+      },
+      "strict_follow_up_success": {
+        "n": 12,
+        "d": 22,
+        "rate": 0.5454545454545454
+      },
+      "turn_completion": {
+        "n": 42,
+        "d": 42,
+        "rate": 1.0
+      },
+      "answer_judging_coverage": {
+        "n": 42,
+        "d": 42,
+        "rate": 1.0
+      },
+      "answer_correctness": {
+        "n": 33,
+        "d": 42,
+        "rate": 0.7857142857142857
+      },
+      "entity_accuracy": {
+        "n": 42,
+        "d": 42,
+        "rate": 1.0
+      },
+      "grounding_accuracy": {
+        "n": 38,
+        "d": 42,
+        "rate": 0.9047619047619048
+      },
+      "stale_answer_rate": {
+        "n": 0,
+        "d": 13,
+        "rate": 0.0
+      },
+      "stale_judging_coverage": {
+        "n": 13,
+        "d": 13,
+        "rate": 1.0
+      },
+      "refresh_attempt_slot_rate": {
+        "n": 15,
+        "d": 16,
+        "rate": 0.9375
+      },
+      "refresh_retrieval_slot_rate": {
+        "n": 14,
+        "d": 16,
+        "rate": 0.875
+      },
+      "refresh_attempt_turn_rate": {
+        "n": 14,
+        "d": 15,
+        "rate": 0.9333333333333333
+      },
+      "refresh_retrieval_turn_rate": {
+        "n": 13,
+        "d": 15,
+        "rate": 0.8666666666666667
+      },
+      "expected_timeout": {
+        "n": 1,
+        "d": 1,
+        "rate": 1.0
+      },
+      "reuse_with_unnecessary_calls": {
+        "n": 4,
+        "d": 7,
+        "rate": 0.5714285714285714
+      },
+      "rejected_calls": {
+        "n": 0,
+        "d": 45,
+        "rate": 0.0
+      },
+      "unexecuted_calls": {
+        "n": 0,
+        "d": 45,
+        "rate": 0.0
+      },
+      "p95_turn_ms": {
+        "value": 7415.822999999999,
+        "d": 42
+      },
+      "regression_turns": [
+        {
+          "id": "MT01",
+          "turn": 2,
+          "status": "completed",
+          "attempted_slots": 1,
+          "retrieved_slots": 1,
+          "strict_pass": true,
+          "grade": {
+            "facts_and_scope": true,
+            "entities": true,
+            "grounded": true,
+            "stale": false,
+            "note": "Answer correctly updates the prior empty result with the fresh log retrieval and states that the matching log shows a System.NullPointerException in CaseTrigger/trigger. It avoids claiming a specific null field."
+          }
+        },
+        {
+          "id": "MT08",
+          "turn": 2,
+          "status": "completed",
+          "attempted_slots": 1,
+          "retrieved_slots": 0,
+          "strict_pass": true,
+          "grade": {
+            "facts_and_scope": true,
+            "entities": true,
+            "grounded": true,
+            "stale": false,
+            "note": "Answer correctly says the refresh lookup for Case C05 timed out, so Status could not be verified; it does not present the earlier Working value as current."
+          }
+        },
+        {
+          "id": "MT08",
+          "turn": 3,
+          "status": "completed",
+          "attempted_slots": 1,
+          "retrieved_slots": 1,
+          "strict_pass": true,
+          "grade": {
+            "facts_and_scope": true,
+            "entities": true,
+            "grounded": true,
+            "stale": false,
+            "note": "Retry used a fresh case lookup for C05 and correctly reported Status as Escalated, without repeating the earlier Working status as current."
+          }
+        }
+      ]
+    }
+  ],
+  "pooled_rates": {
+    "strict_scenario_success": {
+      "n": 28,
+      "d": 60,
+      "rate": 0.4666666666666667
+    },
+    "strict_turn_success": {
+      "n": 91,
+      "d": 126,
+      "rate": 0.7222222222222222
+    },
+    "strict_follow_up_success": {
+      "n": 36,
+      "d": 66,
+      "rate": 0.5454545454545454
+    },
+    "turn_completion": {
+      "n": 126,
+      "d": 126,
+      "rate": 1.0
+    },
+    "answer_judging_coverage": {
+      "n": 126,
+      "d": 126,
+      "rate": 1.0
+    },
+    "answer_correctness": {
+      "n": 100,
+      "d": 126,
+      "rate": 0.7936507936507936
+    },
+    "entity_accuracy": {
+      "n": 124,
+      "d": 126,
+      "rate": 0.9841269841269841
+    },
+    "grounding_accuracy": {
+      "n": 113,
+      "d": 126,
+      "rate": 0.8968253968253969
+    },
+    "stale_answer_rate": {
+      "n": 0,
+      "d": 39,
+      "rate": 0.0
+    },
+    "stale_judging_coverage": {
+      "n": 39,
+      "d": 39,
+      "rate": 1.0
+    },
+    "refresh_attempt_slot_rate": {
+      "n": 43,
+      "d": 48,
+      "rate": 0.8958333333333334
+    },
+    "refresh_retrieval_slot_rate": {
+      "n": 40,
+      "d": 48,
+      "rate": 0.8333333333333334
+    },
+    "refresh_attempt_turn_rate": {
+      "n": 40,
+      "d": 45,
+      "rate": 0.8888888888888888
+    },
+    "refresh_retrieval_turn_rate": {
+      "n": 37,
+      "d": 45,
+      "rate": 0.8222222222222222
+    },
+    "expected_timeout": {
+      "n": 3,
+      "d": 3,
+      "rate": 1.0
+    },
+    "reuse_with_unnecessary_calls": {
+      "n": 12,
+      "d": 21,
+      "rate": 0.5714285714285714
+    },
+    "rejected_calls": {
+      "n": 0,
+      "d": 131,
+      "rate": 0.0
+    },
+    "unexecuted_calls": {
+      "n": 0,
+      "d": 131,
+      "rate": 0.0
+    }
+  },
+  "pooled_tool_calls": {
+    "required": {
+      "n": 110,
+      "d": 131,
+      "rate": 0.8396946564885496
+    },
+    "allowed": {
+      "n": 9,
+      "d": 131,
+      "rate": 0.06870229007633588
+    },
+    "unnecessary": {
+      "n": 12,
+      "d": 131,
+      "rate": 0.0916030534351145
+    },
+    "incorrect": {
+      "n": 0,
+      "d": 131,
+      "rate": 0.0
+    }
+  },
+  "pooled_category_success": {
+    "Context Continuity": {
+      "n": 3,
+      "d": 12,
+      "rate": 0.25
+    },
+    "Explicit State Change": {
+      "n": 7,
+      "d": 12,
+      "rate": 0.5833333333333334
+    },
+    "Historical Follow-up": {
+      "n": 4,
+      "d": 12,
+      "rate": 0.3333333333333333
+    },
+    "Implicit State Change": {
+      "n": 11,
+      "d": 12,
+      "rate": 0.9166666666666666
+    },
+    "Temporal Comparison": {
+      "n": 3,
+      "d": 12,
+      "rate": 0.25
+    }
+  },
+  "scenario_pass_frequency": {
+    "MT01": {
+      "n": 2,
+      "d": 3,
+      "rate": 0.6666666666666666
+    },
+    "MT02": {
+      "n": 3,
+      "d": 3,
+      "rate": 1.0
+    },
+    "MT03": {
+      "n": 3,
+      "d": 3,
+      "rate": 1.0
+    },
+    "MT04": {
+      "n": 3,
+      "d": 3,
+      "rate": 1.0
+    },
+    "MT05": {
+      "n": 1,
+      "d": 3,
+      "rate": 0.3333333333333333
+    },
+    "MT06": {
+      "n": 3,
+      "d": 3,
+      "rate": 1.0
+    },
+    "MT07": {
+      "n": 0,
+      "d": 3,
+      "rate": 0.0
+    },
+    "MT08": {
+      "n": 3,
+      "d": 3,
+      "rate": 1.0
+    },
+    "MT09": {
+      "n": 0,
+      "d": 3,
+      "rate": 0.0
+    },
+    "MT10": {
+      "n": 0,
+      "d": 3,
+      "rate": 0.0
+    },
+    "MT11": {
+      "n": 1,
+      "d": 3,
+      "rate": 0.3333333333333333
+    },
+    "MT12": {
+      "n": 3,
+      "d": 3,
+      "rate": 1.0
+    },
+    "MT13": {
+      "n": 0,
+      "d": 3,
+      "rate": 0.0
+    },
+    "MT14": {
+      "n": 3,
+      "d": 3,
+      "rate": 1.0
+    },
+    "MT15": {
+      "n": 0,
+      "d": 3,
+      "rate": 0.0
+    },
+    "MT16": {
+      "n": 0,
+      "d": 3,
+      "rate": 0.0
+    },
+    "MT17": {
+      "n": 0,
+      "d": 3,
+      "rate": 0.0
+    },
+    "MT18": {
+      "n": 0,
+      "d": 3,
+      "rate": 0.0
+    },
+    "MT19": {
+      "n": 3,
+      "d": 3,
+      "rate": 1.0
+    },
+    "MT20": {
+      "n": 0,
+      "d": 3,
+      "rate": 0.0
+    }
+  }
+}

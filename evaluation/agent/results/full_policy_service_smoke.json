@@ -1,0 +1,8 @@
+{
+    "mode":  "deployed_image_with_stubbed_llm",
+    "redis_session_continuity":  true,
+    "live_salesforce_case_read":  true,
+    "historical_followup_without_retrieval":  true,
+    "general_knowledge_forced_document_search":  true,
+    "document_source_rendered":  true
+}

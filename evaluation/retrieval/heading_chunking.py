@@ -7,7 +7,7 @@ import json
 import re
 from pathlib import Path
 
-from src.retrievers import BM25Retriever, DenseRetriever, HybridRRFRetriever, SearchResult
+from src.retrieval.retrievers import BM25Retriever, DenseRetriever, HybridRRFRetriever, SearchResult
 
 from .evaluate import DEFAULT_DOCUMENTS, DEFAULT_QUERIES, DEFAULT_RESULTS_DIR, ROOT, evaluate_retriever, load_jsonl, validate_inputs, write_csv
 

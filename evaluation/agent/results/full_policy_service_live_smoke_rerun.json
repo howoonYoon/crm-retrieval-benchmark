@@ -1,0 +1,7 @@
+{
+    "mode":  "deployed_service_with_live_llm",
+    "same_redis_chat_session":  true,
+    "case_evidence_cited":  true,
+    "historical_observation_cited":  true,
+    "salesforce_help_document_cited":  true
+}

@@ -1,0 +1,16 @@
+**
+!requirements.txt
+!backend/
+!backend/**
+!frontend/
+!frontend/**
+!src/
+!src/**
+!data/
+!data/processed/
+!data/processed/documents.jsonl
+!.streamlit/
+!.streamlit/config.toml
+**/__pycache__/
+**/*.pyc
+**/.env*

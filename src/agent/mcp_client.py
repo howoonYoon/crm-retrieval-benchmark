@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from types import TracebackType
 from typing import Any
+from uuid import uuid4
 
 from mcp import Client, StdioServerParameters
 
@@ -78,6 +79,16 @@ class MCPClient:
         client = self._require_client()
         result = await client.list_tools()
         return list(result.tools)
+
+    async def warm_document_search(self) -> None:
+        """Initialize retrieval in the worker that will serve chat requests."""
+        result = await self._require_client().call_tool(
+            "search_documents",
+            {"query": f"Salesforce Case assignment rules {uuid4().hex}", "top_k": 1, "strategy": "hybrid_rrf"},
+            read_timeout_seconds=180,
+        )
+        if result.is_error or not (result.structured_content or {}).get("evidence"):
+            raise RuntimeError("Document retrieval did not return evidence during service startup.")
 
     async def call_tool(
             self,

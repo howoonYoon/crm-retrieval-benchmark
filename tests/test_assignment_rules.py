@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import mcp_server  # noqa: E402
 from agent.execute_mcp import ALLOWED_TOOL_NAMES  # noqa: E402
 from agent.normalize_evidence import normalize_evidence  # noqa: E402
-from salesforce_client import parse_assignment_rules  # noqa: E402
+from salesforce.client import parse_assignment_rules  # noqa: E402
 
 RESPONSE = """<?xml version="1.0" encoding="UTF-8"?>
 <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"

@@ -1,0 +1,13 @@
+id,turn,status,category,duration_ms,freshness,stale_eligible,grade,strict_pass,expected_timeout,rejected,unexecuted,dependent,classes,required_slots,attempted_slots,retrieved_slots,fulfilled_slots,tool_pass,judge_error
+HO01,1,error,Context Continuity,1232.34,initial,False,null,False,False,0,0,False,,1,0,0,0,False,
+HO01,2,not_run,Context Continuity,,required,False,null,False,False,0,0,True,,1,0,0,0,False,
+HO02,1,error,Context Continuity,1520.74,initial,False,null,False,False,0,0,False,,1,0,0,0,False,
+HO02,2,not_run,Context Continuity,,required,False,null,False,False,0,0,True,,1,0,0,0,False,
+HO03,1,error,Temporal Comparison,1043.58,initial,False,null,False,False,0,0,False,,1,0,0,0,False,
+HO03,2,not_run,Temporal Comparison,,not_required,False,null,False,False,0,0,True,,0,0,0,0,True,
+HO03,3,not_run,Temporal Comparison,,required,False,null,False,False,0,0,True,,1,0,0,0,False,
+HO04,1,error,Historical Follow-up,991.69,initial,False,null,False,False,0,0,False,,1,0,0,0,False,
+HO04,2,not_run,Historical Follow-up,,not_required,False,null,False,False,0,0,True,,0,0,0,0,True,
+HO05,1,error,Explicit State Change,1444.09,initial,False,null,False,False,0,0,False,,1,0,0,0,False,
+HO05,2,not_run,Explicit State Change,,required,False,null,False,True,0,0,True,,1,0,0,0,False,
+HO05,3,not_run,Explicit State Change,,required,False,null,False,False,0,0,True,,1,0,0,0,False,

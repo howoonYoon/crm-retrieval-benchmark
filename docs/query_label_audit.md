@@ -116,4 +116,4 @@
 | q19 | BM25 2위가 bulk DML의 필요성을 설명하는 `salesforce_apex_developer_guide_p0141_003`다. 이를 정답으로 채택하면 BM25의 해당 질문 RR은 0에서 1/2이므로 README의 “every configuration missed”는 그대로 유지할 수 없다. |
 | q20 | BM25 5위가 누락 후보 `salesforce_security_impl_guide_p0017_002`다. 채택하면 해당 질문 RR은 0에서 1/5로 바뀐다. |
 
-`src/evaluate.py`는 라벨별 부분 점수나 직접/보조 등급 없이 동일한 binary relevance를 적용한다. 따라서 정답에 주변 청크를 많이 넣으면 핵심 답을 찾아도 recall이 낮아지고, 정답 누락이 있으면 타당한 검색 결과가 오답 처리된다. 라벨 기준을 먼저 통일하고 수정한 뒤 전체 metric과 README의 성능 해석을 다시 계산해야 한다. 현재 자료만으로 어떤 설정이 최종 1위가 될지 새로 단정하지 않는다.
+`evaluation/retrieval/evaluate.py`는 라벨별 부분 점수나 직접/보조 등급 없이 동일한 binary relevance를 적용한다. 따라서 정답에 주변 청크를 많이 넣으면 핵심 답을 찾아도 recall이 낮아지고, 정답 누락이 있으면 타당한 검색 결과가 오답 처리된다. 라벨 기준을 먼저 통일하고 수정한 뒤 전체 metric과 README의 성능 해석을 다시 계산해야 한다. 현재 자료만으로 어떤 설정이 최종 1위가 될지 새로 단정하지 않는다.

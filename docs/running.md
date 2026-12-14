@@ -8,7 +8,6 @@ backend/api.py     FastAPI chat endpoint and session handling
 src/agent/         Shared agent and CLI
 src/mcp_server.py   MCP server for document search and Salesforce tools
 data/              Document corpus and benchmark queries
-tests/             Agent, API, and retrieval tests
 evaluation/        Retrieval benchmark and agent evaluation inputs
 ```
 
@@ -18,12 +17,15 @@ Run the commands below from the repository root.
 
 Start Docker Desktop. Create a local `.env` in the repository root and fill in
 your OpenAI API key and an available model name. Mock mode uses sample Salesforce
-records and still sends model requests to OpenAI.
+records and still sends model requests to OpenAI. Use a model that supports
+structured JSON output and tool calls.
 
 ```dotenv
 OPENAI_API_KEY=your_openai_api_key
 OPENAI_MODEL=your_openai_model
 CRM_DATA_SOURCE=mock
+CRM_LLM_PLANNER=true
+CRM_FULL_POLICY=false
 ```
 
 ```cmd
@@ -34,6 +36,12 @@ docker compose ps
 - Streamlit runs at `http://127.0.0.1:18501`.
 - FastAPI docs run at `http://127.0.0.1:18000/docs`.
 - Redis is available on `127.0.0.1:16379` for local development. The containers use the Compose service names to connect.
+
+Docker and the CLI use the [LLM planner](service_architecture.md#agent-workflow) by default.
+If you previously set `CRM_LLM_PLANNER=false` or `CRM_FULL_POLICY=true`, remove
+those overrides from your shell and `.env` or use the settings above. The planner
+always separates current evidence from historical results. Enabling both planners
+at once causes startup to fail.
 
 Try asking **“What is the current status and priority of Case 500000000000001AAA?”**
 To query a Salesforce Playground instead, set `CRM_DATA_SOURCE=salesforce` and
@@ -134,25 +142,11 @@ Tracing is off by default. The tracer hides question text, answers, tool payload
 and metadata, and replaces exception details with a generic failure message.
 For a regional LangSmith workspace, set `LANGSMITH_ENDPOINT` to its API endpoint.
 
-## Local MCP stdio smoke test
+## MCP tools
 
-The repository includes a minimal local MCP server entry point and a real SDK
-client smoke test. Install the dependencies, then run:
+The agent starts `src/mcp_server.py` over stdio. The server exposes six read-only tools.
 
-```powershell
-python scripts/mcp_smoke_test.py
-```
-
-The client starts `src/mcp_server.py` as a subprocess, connects over stdin and
-stdout, negotiates the MCP protocol, verifies the server identity, and exits.
-A successful run prints one JSON object similar to:
-
-```json
-{"status": "ok", "server_name": "salesforce-crm-troubleshooting", "server_version": "0.1.0", "protocol_version": "..."}
-```
-
-The server exposes five read-only tools:
-
+- `get_assignment_rules` retrieves Case assignment rules.
 - `search_documents`: searches the checked-in Salesforce document corpus.
 - `get_case_record`: returns a Case record from mock data or a configured live Salesforce org.
 - `get_case_metadata`: returns mock or live Salesforce describe metadata for Case.

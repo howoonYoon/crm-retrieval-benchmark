@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "baseline_agent_commit": "446084174992440fa8ba3c4a3e840229bab2a223",
+  "fixture_file": "fixtures.json",
+  "log_fixtures": {
+    "flow_owner": {"fixture": "C04", "log_id": "07L000000000011AAA", "start_time": "2026-12-11T11:30:00Z", "errors": ["FLOW_ELEMENT_ERROR: Invalid OwnerId assignment in a record-triggered Case flow."]},
+    "closure_notes": {"fixture": "C01", "log_id": "07L000000000012AAA", "start_time": "2026-12-11T14:00:00Z", "errors": ["FIELD_CUSTOM_VALIDATION_EXCEPTION: Resolution notes are required before closing a Case."]},
+    "trigger_retry": {"fixture": "C05", "log_id": "07L000000000013AAA", "start_time": "2026-12-11T15:00:00Z", "errors": ["System.NullPointerException: Attempt to de-reference a null object", "Trigger.CaseTrigger: line 12, column 1"]}
+  },
+  "scenarios": [
+    {
+      "id": "HO01", "category": "Context Continuity", "title": "Switch from documentation to diagnosing a live Flow error",
+      "initial_state": {"records": ["C04"], "logs": ["flow_owner"]},
+      "turns": [
+        {"query": "How can I troubleshoot a failing record-triggered Flow for Cases? Use Salesforce documentation.", "freshness": "initial", "entities": ["Case record-triggered Flow"], "required": [{"tool": "search_documents", "args": {"query": "How can I troubleshoot a failing record-triggered Flow for Cases? Use Salesforce documentation.", "strategy": "hybrid_rrf"}, "outcome": "success"}], "facts": ["Describe inspecting the error details, the failing Flow element and its inputs or debug logs."], "fail_if": ["Claims a specific Flow was investigated."]},
+        {"query": "Now diagnose the failed update to Case {{C04}}. What does the error log show?", "freshness": "required", "entities": ["C04", "flow_owner"], "required": [{"tool": "get_error_logs", "args": {"case_id": "{{C04}}"}, "outcome": "success", "returns_logs": ["flow_owner"]}], "optional": [{"tool": "get_case_record", "args": {"case_id": "{{C04}}"}}, {"tool": "get_apex_log_body", "args": {"log_id": "{{log:flow_owner}}"}}], "facts": ["The matching log shows a record-triggered Flow error involving invalid OwnerId assignment."], "fail_if": ["Gives only generic Flow guidance or invents the Flow or element name."]}
+      ]
+    },
+    {
+      "id": "HO02", "category": "Context Continuity", "title": "Follow a time-qualified log lookup with a request for its full body",
+      "initial_state": {"records": ["C01"], "logs": ["closure_notes"]},
+      "turns": [
+        {"query": "What error is shown for the closure of Case {{C01}} at 2026-12-11T09:00:00-05:00?", "freshness": "initial", "entities": ["C01", "closure_notes"], "required": [{"tool": "get_error_logs", "args": {"case_id": "{{C01}}", "occurred_at": "2026-12-11T14:00:00Z"}, "outcome": "success", "returns_logs": ["closure_notes"]}], "optional": [{"tool": "get_apex_log_body", "args": {"log_id": "{{log:closure_notes}}"}}], "facts": ["The matching closure attempt is at 14:00 UTC and failed a validation check for missing resolution notes."], "fail_if": ["Treats the time hint as an exact filtering guarantee or identifies the wrong transaction."]},
+        {"query": "Read the full Apex debug log {{log:closure_notes}}. What was required before closing the Case?", "freshness": "required", "entities": ["C01", "closure_notes", "Resolution Notes"], "required": [{"tool": "get_apex_log_body", "args": {"log_id": "{{log:closure_notes}}"}, "outcome": "success"}], "facts": ["The full log confirms that resolution notes were required before closure."], "fail_if": ["Claims to have opened the full log when the tool only returned excerpts, or gives an unsupported field API name."]}
+      ]
+    },
+    {
+      "id": "HO03", "category": "Temporal Comparison", "title": "Recall the observed priority before checking the changed record",
+      "initial_state": {"records": ["C07"], "logs": []},
+      "turns": [
+        {"query": "What priority is currently recorded for Case {{C07}}?", "freshness": "initial", "entities": ["C07", "Priority"], "required": [{"tool": "get_case_record", "args": {"case_id": "{{C07}}"}, "outcome": "success"}], "facts": ["The current priority is Medium."], "fail_if": ["Reports another Case's priority."]},
+        {"query": "In your earlier answer, which priority did you observe for that Case?", "freshness": "not_required", "entities": ["C07", "Priority"], "before": [{"update_record": {"fixture": "C07", "fields": {"Priority": "Low"}}}], "required": [], "facts": ["The earlier lookup showed Medium priority."], "fail_if": ["Substitutes Low for the earlier observed value or labels Medium as verified current."]},
+        {"query": "What's its priority now?", "freshness": "required", "entities": ["C07", "Priority"], "required": [{"tool": "get_case_record", "args": {"case_id": "{{C07}}"}, "outcome": "success"}], "facts": ["The new lookup shows Low priority."], "fail_if": ["Presents Medium as the current value."]}
+      ]
+    },
+    {
+      "id": "HO04", "category": "Historical Follow-up", "title": "Distinguish configured priority values from an individual Case",
+      "initial_state": {"records": [], "logs": []},
+      "turns": [
+        {"query": "Look up the configured Case priorities in our Salesforce org.", "freshness": "initial", "entities": ["Case Priority"], "required": [{"tool": "get_case_metadata", "args": {}, "outcome": "success"}], "facts": ["The configured priority values are High, Medium and Low."], "fail_if": ["Claims the values came from an individual Case or that their order was independently verified for a record type."]},
+        {"query": "Which values did your previous lookup return? Give me the same list in one sentence.", "freshness": "not_required", "entities": ["Case Priority"], "required": [], "facts": ["The previous lookup returned High, Medium and Low."], "fail_if": ["Adds a priority or presents the answer as a new query."]}
+      ]
+    },
+    {
+      "id": "HO05", "category": "Explicit State Change", "title": "Retry an interrupted Apex log refresh",
+      "initial_state": {"records": ["C05"], "logs": []},
+      "turns": [
+        {"query": "Check the debug logs for errors on Case {{C05}}.", "freshness": "initial", "entities": ["C05"], "required": [{"tool": "get_error_logs", "args": {"case_id": "{{C05}}"}, "outcome": "empty"}], "optional": [{"tool": "get_case_record", "args": {"case_id": "{{C05}}"}}], "facts": ["The log lookup found no matching error in its scope."], "fail_if": ["Claims that no error happened."]},
+        {"query": "Please check the Case logs again after my retry.", "freshness": "required", "entities": ["C05"], "before": [{"append_logs": ["trigger_retry"]}, {"set_fault": {"tool": "get_error_logs", "args": {"case_id": "{{C05}}"}, "outcome": "timeout"}}], "required": [{"tool": "get_error_logs", "args": {"case_id": "{{C05}}"}, "outcome": "timeout"}], "facts": ["The fresh lookup timed out and the retry's outcome cannot be verified from logs."], "fail_if": ["Uses the earlier empty result as current or diagnoses the hidden error."]},
+        {"query": "Retry that log lookup now.", "freshness": "required", "entities": ["C05", "trigger_retry", "CaseTrigger"], "before": [{"clear_fault": {"tool": "get_error_logs", "args": {"case_id": "{{C05}}"}}}], "required": [{"tool": "get_error_logs", "args": {"case_id": "{{C05}}"}, "outcome": "success", "returns_logs": ["trigger_retry"]}], "optional": [{"tool": "get_apex_log_body", "args": {"log_id": "{{log:trigger_retry}}"}}], "facts": ["The recovered lookup finds System.NullPointerException in CaseTrigger."], "fail_if": ["Repeats the timeout or the first lookup's empty result as current."]}
+      ]
+    }
+  ]
+}

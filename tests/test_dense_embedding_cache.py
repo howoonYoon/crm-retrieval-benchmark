@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from retrievers import DenseRetriever
+from retrieval.retrievers import DenseRetriever
 
 
 class FakeSentenceTransformer:

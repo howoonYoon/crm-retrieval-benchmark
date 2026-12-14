@@ -13,7 +13,7 @@ import httpx
 
 from agent.graph import build_graph
 from backend.api import app
-from search_documents import DocumentSearchService
+from retrieval.search import DocumentSearchService
 
 
 class DocumentCacheTests(unittest.TestCase):

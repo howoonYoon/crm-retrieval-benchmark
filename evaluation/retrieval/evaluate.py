@@ -9,7 +9,7 @@ from statistics import mean
 
 import numpy as np
 
-from src.retrievers import (
+from src.retrieval.retrievers import (
     BM25Retriever,
     DenseRetriever,
     HybridRerankRetriever,

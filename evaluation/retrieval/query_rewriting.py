@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from langsmith import tracing_context
 
-from src.retrievers import BM25Retriever, DenseRetriever, HybridRRFRetriever, SearchResult
+from src.retrieval.retrievers import BM25Retriever, DenseRetriever, HybridRRFRetriever, SearchResult
 
 from .evaluate import DEFAULT_DOCUMENTS, DEFAULT_QUERIES, DEFAULT_RESULTS_DIR, ROOT, first_relevant_rank, load_jsonl, recall_at_k, validate_inputs, write_csv
 

@@ -5,8 +5,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from build_corpus import admin_supplement_documents, chunk_source_text
-from evaluate import SearchResult, evaluate_retriever, validate_inputs
+from src.corpus.build_corpus import admin_supplement_documents, chunk_source_text
+from evaluation.retrieval.evaluate import SearchResult, evaluate_retriever, validate_inputs
 
 
 class CoreEvaluationTests(unittest.TestCase):

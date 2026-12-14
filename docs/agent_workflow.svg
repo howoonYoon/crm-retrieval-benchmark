@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="996" viewBox="0 0 800 996" role="img" aria-labelledby="title desc">
+  <title id="title">From a user question to a cited answer</title>
+  <desc id="desc">Read from top to bottom. The agent restores context, plans the investigation, runs requested lookups, verifies execution, reviews evidence and answers. Missing calls loop back on the left. Additional investigation loops back on the right.</desc>
+  <defs>
+    <style>
+      text { font-family: Arial, sans-serif; text-anchor: middle; fill: #172e48 }
+      .tag { font-size: 13px; font-weight: 700; letter-spacing: 1.6px; fill: #205a99 }
+      .title { font-size: 22px; font-weight: 700 }
+      .detail { font-size: 16px; fill: #405876 }
+      .label { font-size: 15px; font-weight: 600; fill: #465f7d }
+      .blue { fill: #205a99 }
+      .green { fill: #087365 }
+      .white { fill: #fff }
+      .edge { fill: none; stroke: #536c87; stroke-width: 2.4; marker-end: url(#down) }
+    </style>
+    <marker id="down" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#536c87"/></marker>
+    <marker id="leftLoop" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#205a99"/></marker>
+    <marker id="rightLoop" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#087365"/></marker>
+  </defs>
+  <rect width="800" height="996" rx="18" fill="#fff"/>
+  <rect x="274" y="22" width="252" height="54" rx="27" fill="#172e48"/>
+  <text class="title white" x="400" y="56">User question</text>
+  <path class="edge" d="M400 76V109"/>
+  <g transform="translate(185 114)">
+    <rect width="430" height="102" rx="15" fill="#f2f6fb" stroke="#bfcee0" stroke-width="1.5"/>
+    <text class="tag" x="215" y="24">SESSION</text>
+    <text class="title" x="215" y="54">Restore context</text>
+    <text class="detail" x="215" y="81">Load Case IDs and earlier observations.</text>
+  </g>
+  <path class="edge" d="M400 216V249"/>
+  <g transform="translate(185 254)">
+    <rect width="430" height="102" rx="15" fill="#164883" stroke="#164883" stroke-width="1.5"/>
+    <text class="tag white" x="215" y="24">LLM PLANNER</text>
+    <text class="title white" x="215" y="54">Plan the investigation</text>
+    <text class="detail white" x="215" y="81">Choose tools, records and time frames.</text>
+  </g>
+  <path class="edge" d="M400 356V389"/>
+  <g transform="translate(185 394)">
+    <rect width="430" height="102" rx="15" fill="#f2f6fb" stroke="#bfcee0" stroke-width="1.5"/>
+    <text class="tag" x="215" y="24">READ-ONLY MCP</text>
+    <text class="title" x="215" y="54">Run requested lookups</text>
+    <text class="detail" x="215" y="81">Search Salesforce or its documentation.</text>
+  </g>
+  <path class="edge" d="M400 496V529"/>
+  <g transform="translate(185 534)">
+    <rect width="430" height="102" rx="15" fill="#f2f6fb" stroke="#bfcee0" stroke-width="1.5"/>
+    <text class="tag" x="215" y="24">PYTHON</text>
+    <text class="title" x="215" y="54">Verify execution</text>
+    <text class="detail" x="215" y="81">Match planned calls to recorded outcomes.</text>
+  </g>
+  <path class="edge" d="M400 636V691"/>
+  <g transform="translate(185 696)">
+    <rect width="430" height="102" rx="15" fill="#f2f6fb" stroke="#bfcee0" stroke-width="1.5"/>
+    <text class="tag" x="215" y="24">LLM</text>
+    <text class="title" x="215" y="54">Review the evidence</text>
+    <text class="detail" x="215" y="81">Decide whether another lookup would help.</text>
+  </g>
+  <path class="edge" d="M400 798V853"/>
+  <g transform="translate(185 858)">
+    <rect width="430" height="102" rx="15" fill="#e5f7f2" stroke="#8bcdbd" stroke-width="1.5"/>
+    <text class="tag green" x="215" y="24">RESPONSE</text>
+    <text class="title" x="215" y="54">Answer with sources</text>
+    <text class="detail" x="215" y="81">Cite the evidence and flag any uncertainty.</text>
+  </g>
+  <text class="label" x="516" y="671">All planned calls verified</text>
+  <text class="label" x="487" y="833">Ready to answer</text>
+  <path d="M184 585H110Q94 585 94 569V461Q94 445 110 445H180" fill="none" stroke="#205a99" stroke-width="2.5" marker-end="url(#leftLoop)"/>
+  <rect x="16" y="490" width="156" height="50" rx="8" fill="#fff"/>
+  <text class="label blue" x="94" y="510">Planned lookup</text>
+  <text class="label blue" x="94" y="530">missing</text>
+  <path d="M616 747H690Q706 747 706 731V461Q706 445 690 445H620" fill="none" stroke="#087365" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#rightLoop)"/>
+  <rect x="629" y="565" width="154" height="62" rx="8" fill="#fff"/>
+  <text class="label green" x="706" y="590">More evidence</text>
+  <text class="label green" x="706" y="610">needed</text>
+</svg>

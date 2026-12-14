@@ -218,7 +218,7 @@ def score_tools(case: dict, raw: dict) -> dict:
     }
 
 
-async def run(cases: list[dict], fixtures: dict, output: Path) -> None:
+async def run(cases: list[dict], fixtures: dict, output: Path, *, warm_retrieval: bool = False) -> None:
     # The dataset describes an independent live test org; always override Mock mode.
     os.environ["CRM_DATA_SOURCE"] = "salesforce"
     client = EvaluationMCPClient()
@@ -236,6 +236,11 @@ async def run(cases: list[dict], fixtures: dict, output: Path) -> None:
     save_summary()
     try:
         async with agent_runtime(mcp_client=client) as graph:
+            if warm_retrieval:
+                from evaluation.agent.run_multi_turn import warm_document_search
+
+                summary["retrieval_preflight"] = await warm_document_search(client)
+                save_summary()
             with (
                 (output / "raw_results.jsonl").open("w", encoding="utf-8") as raw_file,
                 (output / "scored_results.csv").open("w", encoding="utf-8", newline="") as scored_file,
@@ -270,6 +275,7 @@ def main() -> None:
     parser.add_argument("--results-dir", type=Path)
     parser.add_argument("--case", action="append", help="Run only the specified scenario ID; may be repeated.")
     parser.add_argument("--validate-only", action="store_true", help="Validate fixtures and questions without API calls.")
+    parser.add_argument("--warm-retrieval", action="store_true", help="Warm document retrieval before timing agent turns.")
     parser.add_argument("--judge", action="store_true", help="Grade answers with the LLM judge after the run.")
     args = parser.parse_args()
     try:
@@ -294,7 +300,7 @@ def main() -> None:
         parser.error(f"Missing settings: {', '.join(missing)}")
     default_output = ROOT / "results"
     output = args.results_dir or (default_output / "subset" if args.case else default_output)
-    asyncio.run(run(cases, fixtures, output))
+    asyncio.run(run(cases, fixtures, output, warm_retrieval=args.warm_retrieval))
     if args.judge:
         from evaluation.agent.judge import create_judge, judge_results_dir, load_dataset
 

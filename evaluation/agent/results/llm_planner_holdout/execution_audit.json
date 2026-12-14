@@ -1,0 +1,157 @@
+{
+  "turn_count": 12,
+  "planned_count": 10,
+  "outcomes": {
+    "success": 8,
+    "empty": 1,
+    "timeout": 1
+  },
+  "turns": [
+    {
+      "id": "HO01",
+      "turn": 1,
+      "intent": "general_knowledge",
+      "needs_scope": false,
+      "planned_reads": [
+        {
+          "tool": "search_documents",
+          "status": "success"
+        }
+      ],
+      "actual_call_count": 1
+    },
+    {
+      "id": "HO01",
+      "turn": 2,
+      "intent": "live_diagnosis",
+      "needs_scope": false,
+      "planned_reads": [
+        {
+          "tool": "get_error_logs",
+          "status": "success"
+        }
+      ],
+      "actual_call_count": 2
+    },
+    {
+      "id": "HO02",
+      "turn": 1,
+      "intent": "live_diagnosis",
+      "needs_scope": false,
+      "planned_reads": [
+        {
+          "tool": "get_error_logs",
+          "status": "success"
+        }
+      ],
+      "actual_call_count": 1
+    },
+    {
+      "id": "HO02",
+      "turn": 2,
+      "intent": "live_diagnosis",
+      "needs_scope": false,
+      "planned_reads": [
+        {
+          "tool": "get_apex_log_body",
+          "status": "success"
+        }
+      ],
+      "actual_call_count": 1
+    },
+    {
+      "id": "HO03",
+      "turn": 1,
+      "intent": "current_state",
+      "needs_scope": false,
+      "planned_reads": [
+        {
+          "tool": "get_case_record",
+          "status": "success"
+        }
+      ],
+      "actual_call_count": 1
+    },
+    {
+      "id": "HO03",
+      "turn": 2,
+      "intent": "historical_follow_up",
+      "needs_scope": false,
+      "planned_reads": [],
+      "actual_call_count": 0
+    },
+    {
+      "id": "HO03",
+      "turn": 3,
+      "intent": "current_state",
+      "needs_scope": false,
+      "planned_reads": [
+        {
+          "tool": "get_case_record",
+          "status": "success"
+        }
+      ],
+      "actual_call_count": 1
+    },
+    {
+      "id": "HO04",
+      "turn": 1,
+      "intent": "current_state",
+      "needs_scope": false,
+      "planned_reads": [
+        {
+          "tool": "get_case_metadata",
+          "status": "success"
+        }
+      ],
+      "actual_call_count": 1
+    },
+    {
+      "id": "HO04",
+      "turn": 2,
+      "intent": "historical_follow_up",
+      "needs_scope": false,
+      "planned_reads": [],
+      "actual_call_count": 0
+    },
+    {
+      "id": "HO05",
+      "turn": 1,
+      "intent": "live_diagnosis",
+      "needs_scope": false,
+      "planned_reads": [
+        {
+          "tool": "get_error_logs",
+          "status": "empty"
+        }
+      ],
+      "actual_call_count": 1
+    },
+    {
+      "id": "HO05",
+      "turn": 2,
+      "intent": "live_diagnosis",
+      "needs_scope": false,
+      "planned_reads": [
+        {
+          "tool": "get_error_logs",
+          "status": "timeout"
+        }
+      ],
+      "actual_call_count": 1
+    },
+    {
+      "id": "HO05",
+      "turn": 3,
+      "intent": "recheck",
+      "needs_scope": false,
+      "planned_reads": [
+        {
+          "tool": "get_error_logs",
+          "status": "success"
+        }
+      ],
+      "actual_call_count": 1
+    }
+  ]
+}

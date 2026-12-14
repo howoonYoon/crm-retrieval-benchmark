@@ -5,10 +5,26 @@ from unittest.mock import AsyncMock, patch
 import httpx
 from redis.exceptions import ConnectionError as RedisConnectionError
 
-from salesforce_client import SalesforceClient
+from salesforce.client import SalesforceClient, extract_log_errors
 
 
 CASE_ID = "500000000000001AAA"
+
+
+class LogContextTests(unittest.TestCase):
+    def test_cross_object_validation_keeps_trigger_dml_and_evaluated_values(self):
+        body = (
+            "1:00|CODE_UNIT_STARTED|RatingSync on Case trigger event AfterUpdate\n"
+            "1:00|DML_BEGIN|Op:Update|Type:Account\n"
+            "1:00|VALIDATION_RULE|RequiresPhone\n"
+            "1:00|VALIDATION_FORMULA|AND(\nISBLANK(Phone),\nISPICKVAL(Rating,'Hot')\n"
+            ")|Phone=null, Rating=Hot\n1:00|VALIDATION_FAIL\n1:00|USER_DEBUG|unrelated"
+        )
+        errors, failures = extract_log_errors(body)
+        self.assertEqual(errors, ["1:00|VALIDATION_FAIL"])
+        self.assertIn("RatingSync", failures[0]["preceding_events"])
+        self.assertIn("Type:Account", failures[0]["preceding_events"])
+        self.assertTrue(failures[0]["formula"].endswith("Phone=null, Rating=Hot"))
 
 
 class FixtureSalesforceClient(SalesforceClient):
@@ -149,8 +165,8 @@ class SalesforceErrorLogTests(unittest.IsolatedAsyncioTestCase):
             return await original_fetch(log_id)
 
         client.get_apex_log_body = fetch
-        with patch("salesforce_client.LOG_SCAN_TIMEOUT", 0.05), patch(
-            "salesforce_client.LOG_BODY_CONCURRENCY", 2
+        with patch("salesforce.client.LOG_SCAN_TIMEOUT", 0.05), patch(
+            "salesforce.client.LOG_BODY_CONCURRENCY", 2
         ):
             result = await client.get_error_logs(CASE_ID)
         self.assertTrue(result["partial"])

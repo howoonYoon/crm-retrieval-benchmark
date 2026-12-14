@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 960 280" role="img" aria-labelledby="title description">
+  <title id="title">Salesforce Admin Assistant</title>
+  <desc id="description">FastAPI restores Streamlit sessions from Redis. In LangGraph an LLM plans lookups and Python checks execution against read-only MCP results from Salesforce and document search.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0L7 3.5 0 7Z" fill="#526883"/>
+    </marker>
+    <style>
+      text { font-family: Arial, sans-serif; text-anchor: middle; fill: #172e48; font-size: 19px; font-weight: 700 }
+      .detail { fill: #435973; font-size: 15px; font-weight: 400 }
+      rect { rx: 12px; fill: #f2f6fb; stroke: #c5d3e3 }
+      .flow { stroke: #526883; stroke-width: 2; fill: none; marker-end: url(#arrow) }
+    </style>
+  </defs>
+  <rect width="960" height="280" style="fill:#fff;stroke:none"/>
+  <path class="flow" d="M191 69H233"/>
+  <path class="flow" d="M407 69H449"/>
+  <path class="flow" d="M671 69H713"/>
+  <path class="flow" d="M322 111V166"/>
+  <path class="flow" d="M834 140H603V166"/>
+  <path class="flow" d="M834 111V166"/>
+  <g transform="translate(24 27)">
+    <rect width="167" height="84"/>
+    <text x="83.5" y="37">Streamlit</text>
+    <text class="detail" x="83.5" y="61">Chat interface</text>
+  </g>
+  <g transform="translate(237 27)">
+    <rect width="170" height="84"/>
+    <text x="85" y="37">FastAPI</text>
+    <text class="detail" x="85" y="61">POST /chat</text>
+  </g>
+  <g transform="translate(453 27)">
+    <rect width="218" height="84" style="fill:#164883;stroke:#164883"/>
+    <text x="109" y="37" style="fill:#fff">LangGraph Agent</text>
+    <text class="detail" x="109" y="61" style="fill:#e0efff">LLM plan &#183; Python checks</text>
+  </g>
+  <g transform="translate(717 27)">
+    <rect width="218" height="84"/>
+    <text x="109" y="37">MCP Server</text>
+    <text class="detail" x="109" y="61">Read-only tools</text>
+  </g>
+  <g transform="translate(237 170)">
+    <rect width="170" height="84"/>
+    <text x="85" y="37">Redis</text>
+    <text class="detail" x="85" y="61">Session history</text>
+  </g>
+  <g transform="translate(494 170)">
+    <rect width="218" height="84" style="fill:#effaf7;stroke:#a5d8cc"/>
+    <text x="109" y="37">Salesforce</text>
+    <text class="detail" x="109" y="61">Cases, logs, metadata</text>
+  </g>
+  <g transform="translate(733 170)">
+    <rect width="202" height="84" style="fill:#effaf7;stroke:#a5d8cc"/>
+    <text x="101" y="37">Document search</text>
+    <text class="detail" x="101" y="61">Hybrid RRF</text>
+  </g>
+</svg>

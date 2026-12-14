@@ -32,7 +32,7 @@ Case의 Contact 변경 시 Case.AccountId를 조정하는 Knowledge 예제는 �
 
 ## 정답과 평가
 
-`query_hints`는 사용자가 제안한 문서 용도이며 자동 정답이 아니다. 최초의 넓은 근거 검토는 `data/raw/html_label_rules.json`과 `results/html_label_review.json`에 보존한다. 현재는 사용자 요청에 따라 **핵심 정답만** 채점한다. 현재 적용기는 `scripts/apply_core_labels.py`, 명시적 청크 ID·본문 hash·판정 이유는 `data/raw/core_labels.json`에 있다. 일반 인증·배포·실행 순서 등은 `supplementary_doc_ids`로 보존하고, 탐색/See Also 블록은 `excluded_doc_ids`로 분리한다. 이 두 필드는 점수를 받지 않는다.
+`query_hints`는 사용자가 제안한 문서 용도이며 자동 정답이 아니다. 최초의 넓은 근거 검토는 `data/raw/html_label_rules.json`과 `results/html_label_review.json`에 보존한다. 현재는 사용자 요청에 따라 **핵심 정답만** 채점한다. 현재 적용기는 `scripts/corpus/apply_core_labels.py`, 명시적 청크 ID·본문 hash·판정 이유는 `data/raw/core_labels.json`에 있다. 일반 인증·배포·실행 순서 등은 `supplementary_doc_ids`로 보존하고, 탐색/See Also 블록은 `excluded_doc_ids`로 분리한다. 이 두 필드는 점수를 받지 않는다.
 
 본문이 충분히 수집되었다는 것과 질문에 직접 답한다는 것은 별도 판정이다. 현재 평가는 core Recall@5와 MRR@5를 사용하며, 넓은 근거 항목을 세던 Aspect recall은 이전 버전으로 보관했다. 핵심 구현 단계나 직접적인 대안은 여러 문서일 수 있으며 라벨 수를 5개 이하로 강제하지 않는다. 완전한 비정답 전수 annotation이나 생성 답변 정확도 검증을 보장하지는 않는다.
 
@@ -41,7 +41,7 @@ Case의 Contact 변경 시 Case.AccountId를 조정하는 Knowledge 예제는 �
 처음 수집하거나 실패 페이지를 재시도한다.
 
 ```powershell
-python src/build_html_corpus.py --render
+python -m src.corpus.build_html_corpus --render
 ```
 
 Windows에서는 설치된 Edge를 사용한다. 다른 환경에서는 `python -m playwright install chromium`으로 browser를 준비한 뒤 실행한다. `--browser-channel`로 사용할 browser를 지정할 수 있다. `--refresh`는 성공 cache도 새로 수집한다.
@@ -49,13 +49,13 @@ Windows에서는 설치된 Edge를 사용한다. 다른 환경에서는 `python 
 저장된 snapshot으로 재현한다.
 
 ```powershell
-python src/build_html_corpus.py --offline
-python src/build_corpus.py
-python scripts/apply_core_labels.py
+python -m src.corpus.build_html_corpus --offline
+python -m src.corpus.build_corpus
+python scripts/corpus/apply_core_labels.py
 python run_eval.py
-python scripts/summarize_core_results.py
+python scripts/corpus/summarize_core_results.py
 ```
 
 PDF 재빌드에는 기존 PDF cache 또는 `source_urls.txt`의 원본이 필요하다. 검색 평가만 재현할 때는 체크인된 `documents.jsonl`과 `queries.jsonl`을 이용해 `python run_eval.py`를 실행하면 된다. 혼합 코퍼스는 기존 과제의 200–500문서 범위를 넘어섰으며 현재 corpus builder의 기본 상한은 2,000이다.
 
-핵심 라벨만 바뀌고 corpus와 query 문구가 동일한 경우에만 `python scripts/summarize_core_results.py --rescore-saved`로 저장된 순위를 재채점할 수 있다. 이 경우 latency는 이전 측정치를 재사용하며 새로 측정했다고 표기하지 않는다. 원문이 변경되면 core hash 검증이 실패하므로 의미적 라벨 검토가 선행되어야 한다.
+핵심 라벨만 바뀌고 corpus와 query 문구가 동일한 경우에만 `python scripts/corpus/summarize_core_results.py --rescore-saved`로 저장된 순위를 재채점할 수 있다. 이 경우 latency는 이전 측정치를 재사용하며 새로 측정했다고 표기하지 않는다. 원문이 변경되면 core hash 검증이 실패하므로 의미적 라벨 검토가 선행되어야 한다.

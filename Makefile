@@ -11,19 +11,19 @@ eval:
 	$(PYTHON) run_eval.py
 
 build-corpus: build-html
-	$(PYTHON) src/build_corpus.py
+	$(PYTHON) -m src.corpus.build_corpus
 
 build-html:
-	$(PYTHON) src/build_html_corpus.py --offline
+	$(PYTHON) -m src.corpus.build_html_corpus --offline
 
 fetch-html:
-	$(PYTHON) src/build_html_corpus.py --render
+	$(PYTHON) -m src.corpus.build_html_corpus --render
 
 inspect:
-	$(PYTHON) src/inspect_corpus.py
+	$(PYTHON) -m src.corpus.inspect_corpus
 
 plot:
-	$(PYTHON) src/plot_results.py
+	$(PYTHON) -m evaluation.retrieval.plot_results
 
 clean-results:
 	$(PYTHON) -c "from pathlib import Path; root = Path('evaluation/retrieval/results'); [(root / name).unlink(missing_ok=True) for name in ('metrics.csv', 'per_query_results.csv', 'metrics_plot.png')]"

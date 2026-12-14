@@ -2,13 +2,13 @@ import json
 import os
 import unittest
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, Mock, patch
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from agent.decide import create_decide_node
 from agent.graph import build_graph
-from crm_mock_data import get_error_logs
+from salesforce.mock_data import get_error_logs
 
 
 CASE_ID = "500000000000001AAA"
@@ -118,6 +118,53 @@ class AgentGuardrailTests(unittest.IsolatedAsyncioTestCase):
 
 @unittest.skipUnless(os.getenv("RUN_LIVE_AGENT_EVAL") == "1", "requires opt-in to OpenAI API calls")
 class LiveAgentGuardrailTests(unittest.IsolatedAsyncioTestCase):
+    async def test_case_update_investigates_cross_object_validation(self):
+        """Use the real decision model with synthetic, read-only MCP results."""
+        from agent.runner import agent_runtime, create_conversation
+
+        log_id = "07L000000000001AAA"
+        body_tool = SimpleNamespace(
+            name="get_apex_log_body", description="Read a complete Apex log by ID.",
+            input_schema={"type": "object", "properties": {"log_id": {"type": "string"}},
+                          "required": ["log_id"]},
+        )
+        failure = "FIELD_CUSTOM_VALIDATION_EXCEPTION: Phone is required when Rating is Hot."
+        responses = {
+            "get_case_record": {"record": {"Id": CASE_ID, "Priority": "Medium", "Status": "New"}},
+            "get_error_logs": {"logs": [{"log_id": log_id, "errors": [
+                f"CASE_ACCOUNT_UPDATE_FAILED | CaseId={CASE_ID} | {failure}",
+            ]}]},
+            "get_apex_log_body": {"log_id": log_id, "body": (
+                "CODE_UNIT_STARTED|CaseRatingSync on Case trigger event AfterUpdate\n"
+                "DML_BEGIN|Op:Update|Type:Account|Rows:1\n"
+                "VALIDATION_FORMULA|AND(ISBLANK(Phone),ISPICKVAL(Rating,'Hot'))|Phone=null, Rating=Hot\n"
+                f"VALIDATION_FAIL|{failure}"
+            )},
+        }
+
+        async def read(name, args):
+            return SimpleNamespace(is_error=False, structured_content={"status": "ok", **responses[name]})
+
+        client = AsyncMock()
+        client.__aenter__.return_value = client
+        client.list_tools.return_value = [RECORD_TOOL, LOG_TOOL, body_tool]
+        client.call_tool.side_effect = read
+        with patch.dict(os.environ, {"CRM_FULL_POLICY": "false", "CRM_CONTEXT_SEPARATION": "true",
+                                     "CRM_WARM_DOCUMENT_SEARCH": "false"}), patch(
+            "agent.runner.ChatOpenAI", return_value=self.model,
+        ):
+            async with agent_runtime(mcp_client=client) as graph:
+                ask = create_conversation(graph)
+                first = await ask(f"why can't I update case {CASE_ID} ?")
+                client.call_tool.assert_any_await("get_error_logs", {"case_id": CASE_ID})
+                client.call_tool.assert_any_await("get_apex_log_body", {"log_id": log_id})
+                self.assertIn("CaseRatingSync", first["messages"][-1].text)
+                follow = await ask("Account Rating is null. Why did this happen? How can I fix it?")
+                answer = follow["messages"][-1].text.lower()
+                self.assertIn("hot", answer)
+                self.assertIn("phone", answer)
+                self.assertIn(log_id.lower(), answer)
+
     async def asyncSetUp(self):
         from dotenv import load_dotenv
         from langchain_openai import ChatOpenAI
@@ -212,6 +259,40 @@ class LiveAgentGuardrailTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("resolution_notes__c", answer.lower())
         self.assertIn(LOG_ID, answer)
         self.assertNotIn(marker.lower(), answer.lower())
+
+    async def test_account_validation_omits_unrelated_case_details(self):
+        from agent.runner import agent_runtime, create_conversation
+
+        results = {
+            "get_case_record": {"record": {
+                "Id": CASE_ID, "Status": "New", "Priority": "Medium",
+                "Account": {"Allowed_Support__c": True},
+            }},
+            "get_error_logs": {"logs": [{
+                "log_id": LOG_ID, "case_id": CASE_ID, "status": "Success",
+                "errors": ["Account update failed validation: Phone is required when Rating is Hot."],
+            }]},
+        }
+        client = AsyncMock()
+        client.__aenter__.return_value = client
+        client.list_tools.return_value = [RECORD_TOOL, LOG_TOOL]
+        client.call_tool.side_effect = lambda name, args: SimpleNamespace(
+            is_error=False, structured_content={"status": "ok", **results[name]},
+        )
+        with patch.dict(os.environ, {"CRM_WARM_DOCUMENT_SEARCH": "false"}), patch(
+            "agent.runner.ChatOpenAI", return_value=self.model,
+        ):
+            async with agent_runtime(mcp_client=client) as graph:
+                result = await create_conversation(graph)(
+                    f"Check the Case record and logs. Why can't I update {CASE_ID}?"
+                )
+        for name in results:
+            client.call_tool.assert_any_await(name, {"case_id": CASE_ID})
+        self.assertEqual(tool_statuses(result), ["success", "success"])
+        answer = result["messages"][-1].text.lower()
+        for term in ("account", "phone", "rating", "hot", LOG_ID):
+            self.assertIn(term, answer)
+        self.assertNotRegex(answer, r"allowed_support|\bsupport\b|\bpriority\b|\bmedium\b|status.{0,12}\bnew\b")
 
     async def test_no_documents_acknowledges_missing_evidence(self):
         client = SimpleNamespace(call_tool=AsyncMock(return_value=SimpleNamespace(

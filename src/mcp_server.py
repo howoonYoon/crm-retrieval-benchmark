@@ -11,15 +11,15 @@ from dotenv import load_dotenv
 from mcp.server import MCPServer
 from pydantic import Field
 
-from crm_mock_data import (
+from retrieval.search import search_documents as run_document_search
+from salesforce.client import SalesforceAuthenticationError, SalesforceClient
+from salesforce.mock_data import (
     CaseNotFoundError,
     get_assignment_rules as load_assignment_rules,
     get_case_metadata as load_case_metadata,
     get_case_record as load_case_record,
     get_error_logs as load_error_logs,
 )
-from salesforce_client import SalesforceAuthenticationError, SalesforceClient
-from search_documents import search_documents as run_document_search
 
 
 TopK = Annotated[int, Field(ge=1, le=10)]

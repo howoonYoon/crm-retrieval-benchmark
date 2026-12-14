@@ -3,9 +3,9 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from build_html_corpus import canonical_url, chunk_sections, extract_sections
-from build_corpus import tokens
-from retrievers import document_text
+from src.corpus.build_html_corpus import canonical_url, chunk_sections, extract_sections
+from src.corpus.build_corpus import tokens
+from retrieval.retrievers import document_text
 
 
 class HTMLCorpusTests(unittest.TestCase):

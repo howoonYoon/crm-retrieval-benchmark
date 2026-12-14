@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from crm_mock_data import MOCK_CASE_ID  # noqa: E402
+from salesforce.mock_data import MOCK_CASE_ID  # noqa: E402
 from mcp_server import mcp  # noqa: E402
 
 

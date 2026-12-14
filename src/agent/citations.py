@@ -56,6 +56,11 @@ def render_answer(content: str, evidence: list[dict[str, Any]]) -> str:
         item = available[selected_id]
         is_document = item["evidence_type"] == "document"
         label = (item["data"].get("title") if is_document else None) or selected_id
+        if item.get("historical"):
+            label = item["data"].get("title") if is_document else item["source_ref"]
+            label = label or item["source_ref"]
+            if item["observed_at"] and not is_document:
+                label = f"{label} (observed {item['observed_at']})"
         label = MARKDOWN_SPECIAL.sub(r"\\\g<0>", escape(" ".join(str(label).split()), quote=False))
         url = item["data"].get("url") if is_document else None
         if isinstance(url, str) and HTTP_URL.fullmatch(url):

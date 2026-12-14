@@ -8,7 +8,7 @@ from statistics import mean
 
 import numpy as np
 
-from src.retrievers import BM25Retriever, DenseRetriever, HybridRerankRetriever, HybridRRFRetriever
+from src.retrieval.retrievers import BM25Retriever, DenseRetriever, HybridRerankRetriever, HybridRRFRetriever
 
 from .evaluate import DEFAULT_DOCUMENTS, DEFAULT_QUERIES, DEFAULT_RESULTS_DIR, evaluate_retriever, load_jsonl, validate_inputs, write_csv
 

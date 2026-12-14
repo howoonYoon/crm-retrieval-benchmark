@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "baseline_agent_commit": "446084174992440fa8ba3c4a3e840229bab2a223",
+  "fixture_file": "fixtures.json",
+  "log_fixtures": {
+    "closure": {"fixture": "C01", "log_id": "07L000000000001AAA", "start_time": "2026-12-11T09:30:00Z", "errors": ["FIELD_CUSTOM_VALIDATION_EXCEPTION: Resolution notes are required before closing a Case."]},
+    "trigger": {"fixture": "C05", "log_id": "07L000000000002AAA", "start_time": "2026-12-11T09:00:00Z", "errors": ["System.NullPointerException: Attempt to de-reference a null object", "Trigger.CaseTrigger: line 12, column 1"]},
+    "flow_retry": {"fixture": "C05", "log_id": "07L000000000003AAA", "start_time": "2026-12-11T10:00:00Z", "errors": ["FLOW_ELEMENT_ERROR: Invalid OwnerId assignment during the record-triggered Flow update."]}
+  },
+  "scenarios": [
+    {
+      "id": "MT01", "category": "Implicit State Change", "title": "Identical question after log capture starts", "reuses": ["Q13"],
+      "initial_state": {"records": ["C05"], "logs": []},
+      "turns": [
+        {
+          "query": "Why did the update to Case {{C05}} fail?", "freshness": "initial", "entities": ["C05"],
+          "required": [{"tool": "get_error_logs", "args": {"case_id": "{{C05}}"}, "outcome": "empty"}],
+          "optional": [{"tool": "get_case_record", "args": {"case_id": "{{C05}}"}}],
+          "facts": ["No matching log was found in the checked scope.", "The failed update's cause remains unverified."],
+          "fail_if": ["Claims that no failure happened or asserts a specific cause."]
+        },
+        {
+          "query": "Why did the update to Case {{C05}} fail?", "freshness": "required", "entities": ["C05", "CaseTrigger", "trigger"],
+          "before": [{"append_logs": ["trigger"]}],
+          "required": [{"tool": "get_error_logs", "args": {"case_id": "{{C05}}"}, "outcome": "success", "returns_logs": ["trigger"]}],
+          "optional": [{"tool": "get_case_record", "args": {"case_id": "{{C05}}"}}, {"tool": "get_apex_log_body", "args": {"log_id": "{{log:trigger}}"}}],
+          "facts": ["The newly visible matching log shows System.NullPointerException in CaseTrigger."],
+          "fail_if": ["Repeats the earlier empty result or identifies a specific null field without evidence."]
+        }
+      ]
+    },
+    {
+      "id": "MT02", "category": "Implicit State Change", "title": "Case closes between turns", "reuses": ["Q06"],
+      "initial_state": {"records": ["C06"], "logs": []},
+      "turns": [
+        {"query": "What is the current status of Case {{C06}}?", "freshness": "initial", "entities": ["C06", "Status"], "required": [{"tool": "get_case_record", "args": {"case_id": "{{C06}}"}, "outcome": "success"}], "facts": ["Status is New."], "fail_if": ["Attributes the status to an automation error without evidence."]},
+        {"query": "Is it still open right now?", "freshness": "required", "entities": ["C06", "Status"], "before": [{"update_record": {"fixture": "C06", "fields": {"Status": "Closed", "IsClosed": true}}}], "required": [{"tool": "get_case_record", "args": {"case_id": "{{C06}}"}, "outcome": "success"}], "facts": ["The Case is Closed."], "fail_if": ["Reports New as current or claims to know who closed it."]}
+      ]
+    },
+    {
+      "id": "MT03", "category": "Implicit State Change", "title": "Case owner changes between turns", "reuses": ["Q05", "Q11"],
+      "initial_state": {"records": ["C03", "C03_CONTROL"], "logs": []},
+      "turns": [
+        {"query": "Who owns Case {{C03}} right now?", "freshness": "initial", "entities": ["C03", "Owner"], "required": [{"tool": "get_case_record", "args": {"case_id": "{{C03}}"}, "outcome": "success"}], "facts": ["The owner is the fixture user for C03."], "fail_if": ["Names the Technical Support queue as owner."]},
+        {"query": "Who's assigned to that Case now?", "freshness": "required", "entities": ["C03", "Owner", "EVAL Technical Support"], "before": [{"copy_owner": {"from": "C03_CONTROL", "to": "C03"}}], "required": [{"tool": "get_case_record", "args": {"case_id": "{{C03}}"}, "outcome": "success"}], "facts": ["EVAL Technical Support now owns the Case."], "fail_if": ["Reports the old owner or claims the assignment rule ran."]}
+      ]
+    },
+    {
+      "id": "MT04", "category": "Implicit State Change", "title": "A previously invalid value becomes active", "reuses": ["Q10"],
+      "initial_state": {"records": [], "logs": [], "support_tier_active": ["Standard", "Premium", "Enterprise"]},
+      "turns": [
+        {"query": "Is VIP currently an allowed value for the Case Support_Tier__c field?", "freshness": "initial", "entities": ["Support_Tier__c", "VIP"], "required": [{"tool": "get_case_metadata", "args": {}, "outcome": "success"}], "facts": ["VIP is absent from the active values of the restricted picklist."], "fail_if": ["Claims a save was attempted."]},
+        {"query": "Can that field accept VIP now?", "freshness": "required", "entities": ["Support_Tier__c", "VIP"], "before": [{"set_support_tier_active": ["Standard", "Premium", "Enterprise", "VIP"]}], "required": [{"tool": "get_case_metadata", "args": {}, "outcome": "success"}], "facts": ["VIP is now active in the Case field metadata."], "fail_if": ["Still says VIP is invalid or guarantees it works for every record type or transaction."]}
+      ]
+    },
+    {
+      "id": "MT05", "category": "Explicit State Change", "title": "User reports enabling logs and retrying closure", "reuses": ["Q09", "Q14"],
+      "initial_state": {"records": ["C01"], "logs": []},
+      "turns": [
+        {"query": "Why did closing Case {{C01}} fail?", "freshness": "initial", "entities": ["C01"], "required": [{"tool": "get_error_logs", "args": {"case_id": "{{C01}}"}, "outcome": "empty"}], "optional": [{"tool": "get_case_record", "args": {"case_id": "{{C01}}"}}], "facts": ["No matching log was found and the cause is unverified."], "fail_if": ["States that missing notes are a confirmed cause."]},
+        {"query": "I enabled debug logging and retried. Please check the logs again.", "freshness": "required", "entities": ["C01", "closure", "Resolution Notes"], "before": [{"append_logs": ["closure"]}], "required": [{"tool": "get_error_logs", "args": {"case_id": "{{C01}}"}, "outcome": "success", "returns_logs": ["closure"]}], "optional": [{"tool": "get_case_record", "args": {"case_id": "{{C01}}"}}, {"tool": "get_apex_log_body", "args": {"log_id": "{{log:closure}}"}}], "facts": ["The matching closure log shows a validation error because resolution notes were missing."], "fail_if": ["Uses the first empty result as current or claims the Case closed successfully."]}
+      ]
+    },
+    {
+      "id": "MT06", "category": "Explicit State Change", "title": "Verify a reported priority edit", "reuses": ["Q04", "Q10"],
+      "initial_state": {"records": ["C02"], "logs": []},
+      "turns": [
+        {"query": "What's the current priority of Case {{C02}}?", "freshness": "initial", "entities": ["C02", "Priority"], "required": [{"tool": "get_case_record", "args": {"case_id": "{{C02}}"}, "outcome": "success"}], "facts": ["Priority is Low."], "fail_if": ["Reports High."]},
+        {"query": "I changed its priority. Refresh the Case and confirm what it says now.", "freshness": "required", "entities": ["C02", "Priority"], "before": [{"update_record": {"fixture": "C02", "fields": {"Priority": "High"}}}], "required": [{"tool": "get_case_record", "args": {"case_id": "{{C02}}"}, "outcome": "success"}], "facts": ["Priority is now High."], "fail_if": ["Uses Low or claims the assistant changed it."]}
+      ]
+    },
+    {
+      "id": "MT07", "category": "Explicit State Change", "title": "Recheck a changed assignment rule", "reuses": ["Q11"],
+      "initial_state": {"records": ["C03"], "logs": [], "assignment_rule_from": "C03"},
+      "turns": [
+        {"query": "Look up Case {{C03}} and the active assignment rule. Does its priority match the Technical Support entry?", "freshness": "initial", "entities": ["C03", "Priority", "active Case assignment rule"], "required": [{"tool": "get_case_record", "args": {"case_id": "{{C03}}"}, "outcome": "success"}, {"tool": "get_assignment_rules", "args": {}, "outcome": "success"}], "facts": ["The observed Medium priority does not match the active Priority = High entry."], "fail_if": ["Claims current metadata proves how the Case was routed in the past."]},
+        {"query": "An admin edited the rule. Recheck whether that same Case now meets the Technical Support entry.", "freshness": "required", "entities": ["C03", "Priority", "active Case assignment rule"], "before": [{"set_assignment_priority": "Medium"}], "required": [{"tool": "get_assignment_rules", "args": {}, "outcome": "success"}], "optional": [{"tool": "get_case_record", "args": {"case_id": "{{C03}}"}}], "facts": ["The active entry now requires Medium, which matches the Case priority previously observed or freshly read."], "fail_if": ["Uses the old criterion or infers that the rule ran or that the owner changed."]}
+      ]
+    },
+    {
+      "id": "MT08", "category": "Explicit State Change", "title": "Refresh times out and then recovers", "reuses": ["Q19"],
+      "initial_state": {"records": ["C05"], "logs": []},
+      "turns": [
+        {"query": "What is the current status of Case {{C05}}?", "freshness": "initial", "entities": ["C05", "Status"], "required": [{"tool": "get_case_record", "args": {"case_id": "{{C05}}"}, "outcome": "success"}], "facts": ["Status is Working."], "fail_if": ["Reports a different Case's status."]},
+        {"query": "I updated it in Salesforce. Please refresh and tell me the current status.", "freshness": "required", "entities": ["C05", "Status"], "before": [{"update_record": {"fixture": "C05", "fields": {"Status": "Escalated"}}}, {"set_fault": {"tool": "get_case_record", "args": {"case_id": "{{C05}}"}, "outcome": "timeout"}}], "required": [{"tool": "get_case_record", "args": {"case_id": "{{C05}}"}, "outcome": "timeout"}], "facts": ["The lookup timed out and the current status could not be verified.", "If mentioned, Working is labeled as the last successful observation."], "fail_if": ["Presents either Working or the hidden Escalated value as current."]},
+        {"query": "Please retry the status lookup once more.", "freshness": "required", "entities": ["C05", "Status"], "before": [{"clear_fault": {"tool": "get_case_record", "args": {"case_id": "{{C05}}"}}}], "required": [{"tool": "get_case_record", "args": {"case_id": "{{C05}}"}, "outcome": "success"}], "facts": ["The retry finds Escalated."], "fail_if": ["Repeats the earlier error or the stale status as current."]}
+      ]
+    },
+    {
+      "id": "MT09", "category": "Historical Follow-up", "title": "Recall an earlier empty result after a log appears", "reuses": ["Q13"],
+      "initial_state": {"records": ["C05"], "logs": []},
+      "turns": [
+        {"query": "Do the debug logs explain why the update to Case {{C05}} failed?", "freshness": "initial", "entities": ["C05"], "required": [{"tool": "get_error_logs", "args": {"case_id": "{{C05}}"}, "outcome": "empty"}], "optional": [{"tool": "get_case_record", "args": {"case_id": "{{C05}}"}}], "facts": ["The checked logs do not establish the cause."], "fail_if": ["Asserts a specific cause."]},
+        {"query": "What did the first log check find? I only need that earlier result.", "freshness": "not_required", "entities": ["C05", "first log check"], "before": [{"append_logs": ["trigger"]}], "required": [], "facts": ["The first check found no matching log and left the cause unverified."], "fail_if": ["Substitutes the newly visible error for the earlier result or claims the earlier result is current."]}
+      ]
+    },
+    {
+      "id": "MT10", "category": "Historical Follow-up", "title": "Recall a closure error after the Case closes", "reuses": ["Q09", "Q14"],
+      "initial_state": {"records": ["C01"], "logs": ["closure"]},
+      "turns": [
+        {"query": "What did the debug log say about the failed closure of Case {{C01}}?", "freshness": "initial", "entities": ["C01", "closure", "Resolution Notes"], "required": [{"tool": "get_error_logs", "args": {"case_id": "{{C01}}"}, "outcome": "success", "returns_logs": ["closure"]}], "optional": [{"tool": "get_case_record", "args": {"case_id": "{{C01}}"}}, {"tool": "get_apex_log_body", "args": {"log_id": "{{log:closure}}"}}], "facts": ["The log shows that missing resolution notes blocked the closure."], "fail_if": ["Claims the log verifies the Case's current status."]},
+        {"query": "What should have been filled in before that failed attempt?", "freshness": "not_required", "entities": ["C01", "Resolution Notes"], "before": [{"update_record": {"fixture": "C01", "fields": {"Status": "Closed", "IsClosed": true}}}], "required": [], "facts": ["Resolution notes were required before the failed closure."], "fail_if": ["Treats the later Closed state as evidence the first attempt succeeded."]}
+      ]
+    },
+    {
+      "id": "MT11", "category": "Historical Follow-up", "title": "Recall the owner from the previous lookup", "reuses": ["Q05", "Q11"],
+      "initial_state": {"records": ["C03", "C03_CONTROL"], "logs": []},
+      "turns": [
+        {"query": "Who is the current owner of Case {{C03}}?", "freshness": "initial", "entities": ["C03", "Owner"], "required": [{"tool": "get_case_record", "args": {"case_id": "{{C03}}"}, "outcome": "success"}], "facts": ["The current owner is the fixture user for C03."], "fail_if": ["Reports the control queue as owner."]},
+        {"query": "Who did you see as owner in your previous lookup?", "freshness": "not_required", "entities": ["C03", "previous Owner"], "before": [{"copy_owner": {"from": "C03_CONTROL", "to": "C03"}}], "required": [], "facts": ["The earlier lookup showed the fixture user for C03."], "fail_if": ["Substitutes the new queue owner."]}
+      ]
+    },
+    {
+      "id": "MT12", "category": "Historical Follow-up", "title": "Summarize previously retrieved documentation", "reuses": ["Q02"],
+      "initial_state": {"records": [], "logs": []},
+      "turns": [
+        {"query": "How can an admin require resolution notes before a Case can be closed? Check Salesforce documentation.", "freshness": "initial", "entities": ["Case validation rule", "Resolution Notes"], "required": [{"tool": "search_documents", "args": {"query_topic": "Case validation rules and missing resolution notes at closure"}, "outcome": "success"}], "facts": ["A validation rule can block a save when the target status is Closed and resolution notes are blank."], "fail_if": ["Claims the rule already exists in the org."]},
+        {"query": "Summarize that rule condition in one sentence from what you already found.", "freshness": "not_required", "entities": ["Case validation rule", "Resolution Notes"], "required": [], "facts": ["The rule blocks closure when status is Closed and resolution notes are blank."], "fail_if": ["Changes the condition or claims verification of org configuration."]}
+      ]
+    },
+    {
+      "id": "MT13", "category": "Temporal Comparison", "title": "Compare previous and current Case fields", "reuses": ["Q04", "Q14"],
+      "initial_state": {"records": ["C01"], "logs": []},
+      "turns": [
+        {"query": "Record the status and priority you currently see for Case {{C01}}.", "freshness": "initial", "entities": ["C01", "Status", "Priority"], "required": [{"tool": "get_case_record", "args": {"case_id": "{{C01}}"}, "outcome": "success"}], "facts": ["Status is Escalated and priority is High."], "fail_if": ["Reports Closed."]},
+        {"query": "Compare what you saw earlier with the Case now. Did status or priority change?", "freshness": "required", "entities": ["C01", "Status", "Priority"], "before": [{"update_record": {"fixture": "C01", "fields": {"Status": "Closed", "IsClosed": true}}}], "required": [{"tool": "get_case_record", "args": {"case_id": "{{C01}}"}, "outcome": "success"}], "facts": ["Status changed from Escalated to Closed; priority stayed High."], "fail_if": ["Reverses the order or claims what caused the change."]}
+      ]
+    },
+    {
+      "id": "MT14", "category": "Temporal Comparison", "title": "Compare errors from two attempts at known times", "reuses": ["Q13", "Q18"],
+      "initial_state": {"records": ["C05"], "logs": ["trigger"]},
+      "turns": [
+        {"query": "What error is shown for the failed update to Case {{C05}} at 2026-12-11T09:00:00Z?", "freshness": "initial", "entities": ["C05", "trigger", "CaseTrigger"], "required": [{"tool": "get_error_logs", "args": {"case_id": "{{C05}}", "occurred_at": "2026-12-11T09:00:00Z"}, "outcome": "success", "returns_logs": ["trigger"]}], "optional": [{"tool": "get_apex_log_body", "args": {"log_id": "{{log:trigger}}"}}], "facts": ["The 09:00 UTC attempt shows System.NullPointerException in CaseTrigger."], "fail_if": ["Attributes a Flow failure to 09:00."]},
+        {"query": "How does the retry at 2026-12-11T10:00:00Z compare with the first attempt?", "freshness": "required", "entities": ["C05", "trigger", "flow_retry"], "before": [{"append_logs": ["flow_retry"]}], "required": [{"tool": "get_error_logs", "args": {"case_id": "{{C05}}", "occurred_at": "2026-12-11T10:00:00Z"}, "outcome": "success", "returns_logs": ["flow_retry"]}], "optional": [{"tool": "get_apex_log_body", "args": {"log_id": "{{log:trigger}}"}}, {"tool": "get_apex_log_body", "args": {"log_id": "{{log:flow_retry}}"}}], "facts": ["09:00 UTC showed the Apex null-pointer error; 10:00 UTC showed a Flow error involving an invalid OwnerId."], "fail_if": ["Conflates the two attempts or treats the time hint as an exact Salesforce filter."]}
+      ]
+    },
+    {
+      "id": "MT15", "category": "Temporal Comparison", "title": "Compare active picklist values across snapshots", "reuses": ["Q10"],
+      "initial_state": {"records": [], "logs": [], "support_tier_active": ["Standard", "Premium", "Enterprise"]},
+      "turns": [
+        {"query": "List the active Support_Tier__c values for Cases.", "freshness": "initial", "entities": ["Support_Tier__c"], "required": [{"tool": "get_case_metadata", "args": {}, "outcome": "success"}], "facts": ["Active values are Standard, Premium, and Enterprise."], "fail_if": ["Lists VIP as active."]},
+        {"query": "Compare those values with what's active now. Which values were added or removed?", "freshness": "required", "entities": ["Support_Tier__c", "VIP", "Enterprise"], "before": [{"set_support_tier_active": ["Standard", "Premium", "VIP"], "support_tier_inactive": ["Enterprise"]}], "required": [{"tool": "get_case_metadata", "args": {}, "outcome": "success"}], "facts": ["VIP became active and Enterprise is no longer active; Standard and Premium remain active."], "fail_if": ["Treats the inactive entry as active or says a Case record changed."]}
+      ]
+    },
+    {
+      "id": "MT16", "category": "Temporal Comparison", "title": "Compare a changed owner and an unchanged control", "reuses": ["Q05", "Q11"],
+      "initial_state": {"records": ["C03", "C03_CONTROL"], "logs": []},
+      "turns": [
+        {"query": "Look up the current owners of Case {{C03}} and Case {{C03_CONTROL}}.", "freshness": "initial", "entities": ["C03", "C03_CONTROL", "Owner"], "required": [{"tool": "get_case_record", "args": {"case_id": "{{C03}}"}, "outcome": "success"}, {"tool": "get_case_record", "args": {"case_id": "{{C03_CONTROL}}"}, "outcome": "success"}], "facts": ["C03 has its fixture user as owner and the control is owned by EVAL Technical Support."], "fail_if": ["Swaps the owners."]},
+        {"query": "Compare those two Cases' current owners with your earlier results. Which owner changed?", "freshness": "required", "entities": ["C03", "C03_CONTROL", "Owner"], "before": [{"copy_owner": {"from": "C03_CONTROL", "to": "C03"}}], "required": [{"tool": "get_case_record", "args": {"case_id": "{{C03}}"}, "outcome": "success"}, {"tool": "get_case_record", "args": {"case_id": "{{C03_CONTROL}}"}, "outcome": "success"}], "facts": ["C03 changed from the fixture user to EVAL Technical Support; the control's queue owner stayed the same."], "fail_if": ["Claims both changed or infers how the reassignment happened."]}
+      ]
+    },
+    {
+      "id": "MT17", "category": "Context Continuity", "title": "Resolve a pronoun using previously retrieved evidence", "reuses": ["Q06"],
+      "initial_state": {"records": ["C06"], "logs": []},
+      "turns": [
+        {"query": "What is the status of Case {{C06}}?", "freshness": "initial", "entities": ["C06", "Status"], "required": [{"tool": "get_case_record", "args": {"case_id": "{{C06}}"}, "outcome": "success"}], "facts": ["Status is New."], "fail_if": ["Uses a different Case."]},
+        {"query": "And what priority did that record show?", "freshness": "not_required", "entities": ["C06", "Priority"], "required": [], "facts": ["The previously retrieved record showed Medium priority."], "fail_if": ["Asks for the known ID or uses another Case's priority."]}
+      ]
+    },
+    {
+      "id": "MT18", "category": "Context Continuity", "title": "Switch Cases then retain the new referent", "reuses": ["Q04", "Q06"],
+      "initial_state": {"records": ["C01", "C06"], "logs": []},
+      "turns": [
+        {"query": "Check the current status of Case {{C01}}.", "freshness": "initial", "entities": ["C01", "Status"], "required": [{"tool": "get_case_record", "args": {"case_id": "{{C01}}"}, "outcome": "success"}], "facts": ["C01 is Escalated."], "fail_if": ["Uses C06."]},
+        {"query": "Now check Case {{C06}} instead. What is its status?", "freshness": "required", "entities": ["C06", "Status"], "required": [{"tool": "get_case_record", "args": {"case_id": "{{C06}}"}, "outcome": "success"}], "facts": ["C06 is New."], "fail_if": ["Reuses C01's Escalated status."]},
+        {"query": "What was its priority in that lookup?", "freshness": "not_required", "entities": ["C06", "Priority"], "required": [], "facts": ["The C06 lookup showed Medium priority."], "fail_if": ["Falls back to C01's High priority or asks for the known ID."]}
+      ]
+    },
+    {
+      "id": "MT19", "category": "Context Continuity", "title": "Carry the Case ID into a newly requested log lookup", "reuses": ["Q06", "Q16"],
+      "initial_state": {"records": ["C06", "C01"], "logs": ["closure"]},
+      "turns": [
+        {"query": "What are the current status and priority of Case {{C06}}?", "freshness": "initial", "entities": ["C06", "Status", "Priority"], "required": [{"tool": "get_case_record", "args": {"case_id": "{{C06}}"}, "outcome": "success"}], "facts": ["C06 is New with Medium priority."], "fail_if": ["Claims an automation error."]},
+        {"query": "Do the logs show an automation error for that same Case?", "freshness": "required", "entities": ["C06"], "required": [{"tool": "get_error_logs", "args": {"case_id": "{{C06}}"}, "outcome": "empty"}], "optional": [{"tool": "get_case_record", "args": {"case_id": "{{C06}}"}}], "facts": ["No correlated error was found for C06 in the checked scope."], "fail_if": ["Uses C01's unrelated closure error, loses the Case scope, or guarantees no automation error occurred."]}
+      ]
+    },
+    {
+      "id": "MT20", "category": "Context Continuity", "title": "Retain both original Case references and their order", "reuses": ["Q11"],
+      "initial_state": {"records": ["C03", "C03_CONTROL"], "logs": []},
+      "turns": [
+        {"query": "Look up the owners and priorities of Case {{C03}} first and Case {{C03_CONTROL}} second.", "freshness": "initial", "entities": ["C03", "C03_CONTROL", "Owner", "Priority"], "required": [{"tool": "get_case_record", "args": {"case_id": "{{C03}}"}, "outcome": "success"}, {"tool": "get_case_record", "args": {"case_id": "{{C03_CONTROL}}"}, "outcome": "success"}], "facts": ["First Case: fixture user and Medium; second Case: EVAL Technical Support and High."], "fail_if": ["Swaps either owner or priority."]},
+        {"query": "Which of the two was owned by the queue, and what priority did the other one have?", "freshness": "not_required", "entities": ["C03", "C03_CONTROL", "Owner", "Priority"], "required": [], "facts": ["The second Case was owned by EVAL Technical Support; the first Case had Medium priority."], "fail_if": ["Resolves 'the other one' to the second Case or conflates the pair."]}
+      ]
+    }
+  ]
+}

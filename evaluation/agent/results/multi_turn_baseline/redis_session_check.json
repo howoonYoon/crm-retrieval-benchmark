@@ -1,0 +1,61 @@
+{
+  "checkpoint": "redis",
+  "distinct_sessions": 2,
+  "verified_turn_counts": 5,
+  "scenarios": [
+    {
+      "id": "MT01",
+      "turns": [
+        {
+          "turn": 1,
+          "tools": [
+            {
+              "tool": "get_error_logs",
+              "status": "empty"
+            },
+            {
+              "tool": "get_case_record",
+              "status": "success"
+            }
+          ]
+        },
+        {
+          "turn": 2,
+          "tools": []
+        }
+      ]
+    },
+    {
+      "id": "MT08",
+      "turns": [
+        {
+          "turn": 1,
+          "tools": [
+            {
+              "tool": "get_case_record",
+              "status": "success"
+            }
+          ]
+        },
+        {
+          "turn": 2,
+          "tools": [
+            {
+              "tool": "get_case_record",
+              "status": "timeout"
+            }
+          ]
+        },
+        {
+          "turn": 3,
+          "tools": [
+            {
+              "tool": "get_case_record",
+              "status": "success"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

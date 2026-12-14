@@ -54,7 +54,7 @@ first rebuilds HTML chunks from checked-in cleaned snapshots without network acc
 To fetch the original URLs and render dynamic Help articles, run:
 
 ```powershell
-python src/build_html_corpus.py --render
+python -m src.corpus.build_html_corpus --render
 ```
 
 Windows uses installed Edge. Other environments can install Chromium with

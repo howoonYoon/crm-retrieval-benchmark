@@ -6,7 +6,14 @@ services:
     env_file: .env
     environment:
       CRM_DATA_SOURCE: ${CRM_DATA_SOURCE:-mock}
+      CRM_FULL_POLICY: ${CRM_FULL_POLICY:-false}
+      CRM_LLM_PLANNER: ${CRM_LLM_PLANNER:-true}
+      CRM_CONTEXT_SEPARATION: ${CRM_CONTEXT_SEPARATION:-true}
+      CRM_WARM_DOCUMENT_SEARCH: ${CRM_WARM_DOCUMENT_SEARCH:-true}
       REDIS_URL: redis://redis:6379/0
+    volumes:
+      - crm_retrieval_models:/root/.cache/huggingface
+      - crm_retrieval_embeddings:/app/data/processed/embedding_cache
     ports:
       - "127.0.0.1:${BACKEND_PORT:-18000}:8000"
     depends_on:
@@ -17,7 +24,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 12
-      start_period: 10s
+      start_period: 190s
 
   frontend:
     build:
@@ -46,3 +53,5 @@ services:
 
 volumes:
   crm_redis_data:
+  crm_retrieval_models:
+  crm_retrieval_embeddings:

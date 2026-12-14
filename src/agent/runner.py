@@ -25,6 +25,7 @@ from agent.tracing import flush_agent_traces, trace_agent_turn
 from dotenv import load_dotenv
 
 load_dotenv()
+LOGGER = logging.getLogger(__name__)
 RUN_TIMEOUT_SECONDS = 120
 
 
@@ -46,11 +47,35 @@ async def agent_runtime(
 
     async with (mcp_client if mcp_client is not None else MCPClient()) as client:
         mcp_tools = await client.list_tools()
+        if os.getenv("CRM_WARM_DOCUMENT_SEARCH", "").lower() == "true":
+            LOGGER.info("Preparing Salesforce document retrieval")
+            await client.warm_document_search()
+            LOGGER.info("Salesforce document retrieval is ready")
+        context_separation = os.getenv("CRM_CONTEXT_SEPARATION", "true").lower() == "true"
+        full_policy = os.getenv("CRM_FULL_POLICY", "").lower() == "true"
+        planner = None
+        if os.getenv("CRM_LLM_PLANNER", "true").lower() == "true":
+            if full_policy:
+                raise ValueError("Choose either CRM_LLM_PLANNER or CRM_FULL_POLICY.")
+            from agent.planner import create_planner
+
+            planner = create_planner(model, mcp_tools)
+        decide_options = {}
+        if full_policy or planner is not None:
+            from agent.full_policy import POLICY_PROMPT, allow_optional_tools, policy_context
+
+            decide_options = {"context_view": policy_context, "system_prompt": POLICY_PROMPT,
+                              "tools_allowed": allow_optional_tools}
+        elif context_separation:
+            from agent.context_separation import CONTEXT_PROMPT, separated_model_context
+
+            decide_options = {"context_view": separated_model_context, "system_prompt": CONTEXT_PROMPT}
 
         # create_decide_node는 여기서 호출한다.
         decide = create_decide_node(
             model=model,
             mcp_tools=mcp_tools,
+            **decide_options,
         )
 
         graph = build_graph(
@@ -59,6 +84,9 @@ async def agent_runtime(
             checkpointer=checkpointer if checkpointer is not None else InMemorySaver(
                 serde=JsonPlusSerializer(allowed_msgpack_modules=[Evidence]),
             ),
+            context_separation=context_separation,
+            full_policy=full_policy,
+            planner=planner,
         )
         try:
             yield graph
